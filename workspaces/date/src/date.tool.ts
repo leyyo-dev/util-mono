@@ -1,0 +1,182 @@
+import { utc } from '@date-fns/utc';
+import {
+  addDays,
+  addHours,
+  addMilliseconds,
+  addMinutes,
+  addMonths,
+  addQuarters,
+  addSeconds,
+  addWeeks,
+  addYears,
+  endOfDay,
+  endOfHour,
+  endOfISOWeek,
+  endOfMinute,
+  endOfMonth,
+  endOfQuarter,
+  endOfSecond,
+  endOfYear,
+  getDate,
+  getDayOfYear,
+  getHours,
+  getISODay,
+  getISOWeek,
+  getMilliseconds,
+  getMinutes,
+  getMonth,
+  getQuarter,
+  getSeconds,
+  getYear,
+  startOfDay,
+  startOfHour,
+  startOfISOWeek,
+  startOfMinute,
+  startOfMonth,
+  startOfQuarter,
+  startOfSecond,
+  startOfYear,
+} from 'date-fns';
+import { DeveloperError } from '@leyyo/core';
+import { DatePartItems, type DatePart } from './date-part.ts';
+import { TimeUnitItems, type TimeUnit } from './time-unit.ts';
+import type { DateInput, DateTool, RelativeTime } from './types.ts';
+
+/** Every date-fns call works in UTC. */
+const IN_UTC = { in: utc };
+
+type Shift = (date: Date, amount: number, options: typeof IN_UTC) => Date;
+type Edge = (date: Date, options: typeof IN_UTC) => Date;
+
+const ADD: Readonly<Record<TimeUnit, Shift>> = {
+  year: addYears,
+  quarter: addQuarters,
+  month: addMonths,
+  week: addWeeks,
+  day: addDays,
+  hour: addHours,
+  minute: addMinutes,
+  second: addSeconds,
+  millisecond: addMilliseconds,
+};
+
+const START: Readonly<Record<TimeUnit, Edge>> = {
+  year: startOfYear,
+  quarter: startOfQuarter,
+  month: startOfMonth,
+  week: startOfISOWeek,
+  day: startOfDay,
+  hour: startOfHour,
+  minute: startOfMinute,
+  second: startOfSecond,
+  millisecond: (date) => date,
+};
+
+const END: Readonly<Record<TimeUnit, Edge>> = {
+  year: endOfYear,
+  quarter: endOfQuarter,
+  month: endOfMonth,
+  week: endOfISOWeek,
+  day: endOfDay,
+  hour: endOfHour,
+  minute: endOfMinute,
+  second: endOfSecond,
+  millisecond: (date) => date,
+};
+
+const PART: Readonly<Record<DatePart, (date: Date) => number>> = {
+  year: (date) => getYear(date, IN_UTC),
+  quarter: (date) => getQuarter(date, IN_UTC),
+  month: (date) => getMonth(date, IN_UTC) + 1,
+  'month-of-quarter': (date) => (getMonth(date, IN_UTC) % 3) + 1,
+  week: (date) => getISOWeek(date, IN_UTC),
+  'week-of-month': (date) => Math.ceil(getDate(date, IN_UTC) / 7),
+  day: (date) => getDate(date, IN_UTC),
+  'day-of-week': (date) => getISODay(date, IN_UTC),
+  'day-of-year': (date) => getDayOfYear(date, IN_UTC),
+  hour: (date) => getHours(date, IN_UTC),
+  minute: (date) => getMinutes(date, IN_UTC),
+  second: (date) => getSeconds(date),
+  millisecond: (date) => getMilliseconds(date),
+};
+
+class DateToolImpl implements DateTool {
+  add(date: DateInput, amount: number, unit: TimeUnit): Date {
+    return this._shift(date, this._checkAmount(amount), unit);
+  }
+
+  subtract(date: DateInput, amount: number, unit: TimeUnit): Date {
+    return this._shift(date, -this._checkAmount(amount), unit);
+  }
+
+  startOf(date: DateInput, unit: TimeUnit): Date {
+    return this._plain(START[this._checkUnit(unit)](this._read(date), IN_UTC));
+  }
+
+  endOf(date: DateInput, unit: TimeUnit): Date {
+    return this._plain(END[this._checkUnit(unit)](this._read(date), IN_UTC));
+  }
+
+  part(date: DateInput, part: DatePart): number {
+    if (!(DatePartItems as readonly string[]).includes(part)) {
+      throw new DeveloperError('leyyo.util.date.invalid-part', { part });
+    }
+    return PART[part](this._read(date));
+  }
+
+  resolve(relative: RelativeTime, from: DateInput = new Date()): Date {
+    let base = this._read(from);
+    if (relative.edge !== undefined) {
+      const [edge, unit] = relative.edge;
+      base = edge === 'start' ? this.startOf(base, unit) : this.endOf(base, unit);
+    }
+    return this.add(base, relative.amount, relative.unit);
+  }
+
+  isAfter(date: DateInput, relative: RelativeTime, from?: DateInput): boolean {
+    return this._read(date).getTime() > this.resolve(relative, from).getTime();
+  }
+
+  isBefore(date: DateInput, relative: RelativeTime, from?: DateInput): boolean {
+    return this._read(date).getTime() < this.resolve(relative, from).getTime();
+  }
+
+  /** `date` moved by `amount` units. */
+  private _shift(date: DateInput, amount: number, unit: TimeUnit): Date {
+    return this._plain(ADD[this._checkUnit(unit)](this._read(date), amount, IN_UTC));
+  }
+
+  /** `date` as a valid `Date`, or a developer error. */
+  private _read(date: DateInput): Date {
+    const value =
+      date instanceof Date || typeof date === 'number' || typeof date === 'string'
+        ? new Date(date)
+        : undefined;
+    if (value === undefined || Number.isNaN(value.getTime())) {
+      throw new DeveloperError('leyyo.util.date.invalid-date', { type: typeof date });
+    }
+    return value;
+  }
+
+  /** A plain `Date` of the same time, not the UTC date of date-fns. */
+  private _plain(date: Date): Date {
+    return new Date(date.getTime());
+  }
+
+  private _checkAmount(amount: number): number {
+    if (!Number.isSafeInteger(amount)) {
+      throw new DeveloperError('leyyo.util.date.invalid-amount', { amount });
+    }
+    return amount;
+  }
+
+  private _checkUnit(unit: TimeUnit): TimeUnit {
+    if (!(TimeUnitItems as readonly string[]).includes(unit)) {
+      throw new DeveloperError('leyyo.util.date.invalid-unit', { unit });
+    }
+    return unit;
+  }
+}
+
+/** Date arithmetic in UTC; see `DateTool`. */
+export const dateTool: DateTool = new DateToolImpl();

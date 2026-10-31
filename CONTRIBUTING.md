@@ -11,6 +11,8 @@ shared scripts copied verbatim; never edit them.
   of every package, and a dev dependency for its own tests.
 - A package that builds on another one of this repository has it as a peer dependency too
   (`@leyyo/util-enveloper` on `@leyyo/util-either`), linked with `"*"` as a dev dependency.
+- A package that wraps a library (`es-toolkit`, `date-fns`, `uuid`, `sanitize-html`) has it as
+  its own dependency; only that package installs it.
 - There is no `util-contracts` and no `util-types`: the packages share nothing but `@leyyo/core`.
 - Inside this repository packages resolve to their source through the `@leyyo/util-mono`
   condition (tsconfig `customConditions`, Vitest `resolve.conditions`), in builds to `dist/`.
@@ -22,7 +24,9 @@ The code rules of leyyo/common-mono's `CONTRIBUTING.md` apply here as they are: 
 every export, `.ts` extensions in relative imports, `import type`, full strictness, no `any`,
 standard TC39 decorators, `@leyyo/core` imported first.
 
-- Every package registers itself with `packageGuard` of `@leyyo/core` in its `index.ts`.
+- Every package registers itself with `packageGuard` of `@leyyo/core` in its `index.ts`; a
+  package that defines decorators does it in its own `guard.ts`, imported first, so a second copy
+  fails before it defines them again.
 - Mistakes of the caller are `DeveloperError`s with a key under the package:
   `leyyo.util.{role}.{mistake}`.
 

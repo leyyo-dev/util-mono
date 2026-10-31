@@ -22,15 +22,19 @@
 # @leyyo/util-mono
 
 Small utilities of the Leyyo platform for Node.js: a value with one of two choices, a fluent
-builder, error envelopes and masked ids. The core (`@leyyo/core`) lives in leyyo/common-mono and is installed
+builder, error envelopes, masked ids, collections, dates, UUIDs and HTML. The core (`@leyyo/core`) lives in leyyo/common-mono and is installed
 from the registry. All workspaces share one version.
 
-| Workspace | Folder                 | Package                 | What it is                                                        |
-| --------- | ---------------------- | ----------------------- | ----------------------------------------------------------------- |
-| either    | `workspaces/either`    | `@leyyo/util-either`    | `Either`: a value that holds one of two choices                   |
-| builder   | `workspaces/builder`   | `@leyyo/util-builder`   | a fluent chain of setters for classes and interfaces              |
-| enveloper | `workspaces/enveloper` | `@leyyo/util-enveloper` | runs a callback and decides what its error becomes (`Either`)     |
-| cloak     | `workspaces/cloak`     | `@leyyo/util-cloak`     | masked ids: incremental integer ids shown outside in another form |
+| Workspace  | Folder                  | Package                  | What it is                                                        |
+| ---------- | ----------------------- | ------------------------ | ----------------------------------------------------------------- |
+| either     | `workspaces/either`     | `@leyyo/util-either`     | `Either`: a value that holds one of two choices                   |
+| builder    | `workspaces/builder`    | `@leyyo/util-builder`    | a fluent chain of setters for classes and interfaces              |
+| enveloper  | `workspaces/enveloper`  | `@leyyo/util-enveloper`  | runs a callback and decides what its error becomes (`Either`)     |
+| cloak      | `workspaces/cloak`      | `@leyyo/util-cloak`      | masked ids: incremental integer ids shown outside in another form |
+| collection | `workspaces/collection` | `@leyyo/util-collection` | set operations, sorting, deep equality, item keys (es-toolkit)    |
+| date       | `workspaces/date`       | `@leyyo/util-date`       | date arithmetic in UTC (date-fns)                                 |
+| uuid       | `workspaces/uuid`       | `@leyyo/util-uuid`       | v4 and v7 UUIDs, validation, versions (uuid)                      |
+| html       | `workspaces/html`       | `@leyyo/util-html`       | finding and stripping HTML tags (sanitize-html)                   |
 
 More utilities come later; see `docs/todo.md`.
 
