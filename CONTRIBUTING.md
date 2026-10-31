@@ -24,6 +24,8 @@ The code rules of leyyo/common-mono's `CONTRIBUTING.md` apply here as they are: 
 every export, `.ts` extensions in relative imports, `import type`, full strictness, no `any`,
 standard TC39 decorators, `@leyyo/core` imported first.
 
+- `@leyyo/util-types` holds types only, for Node.js and front ends alike: no runtime code, no
+  dependencies, no `packageGuard`, and its tsconfig loads neither Node.js nor DOM types.
 - Every package registers itself with `packageGuard` of `@leyyo/core` in its `index.ts`; a
   package that defines decorators does it in its own `guard.ts`, imported first, so a second copy
   fails before it defines them again.

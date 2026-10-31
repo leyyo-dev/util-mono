@@ -21,12 +21,14 @@
 
 # @leyyo/util-mono
 
-Small utilities of the Leyyo platform for Node.js: a value with one of two choices, a fluent
-builder, error envelopes, masked ids, collections, dates, UUIDs and HTML. The core (`@leyyo/core`) lives in leyyo/common-mono and is installed
-from the registry. All workspaces share one version.
+Small utilities of the Leyyo platform for Node.js: utility types, a value with one of two
+choices, a fluent builder, error envelopes, masked ids, collections, dates, UUIDs and HTML.
+The core (`@leyyo/core`) lives in leyyo/common-mono and is installed from the registry. All
+workspaces share one version.
 
 | Workspace  | Folder                  | Package                  | What it is                                                        |
 | ---------- | ----------------------- | ------------------------ | ----------------------------------------------------------------- |
+| types      | `workspaces/types`      | `@leyyo/util-types`      | utility types only, for Node.js and front ends (`x-js-component`) |
 | either     | `workspaces/either`     | `@leyyo/util-either`     | `Either`: a value that holds one of two choices                   |
 | builder    | `workspaces/builder`    | `@leyyo/util-builder`    | a fluent chain of setters for classes and interfaces              |
 | enveloper  | `workspaces/enveloper`  | `@leyyo/util-enveloper`  | runs a callback and decides what its error becomes (`Either`)     |
