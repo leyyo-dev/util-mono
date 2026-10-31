@@ -1,2 +1,2 @@
 #!/bin/sh
-exec node commands/version-guard.cjs
+exec leyyo guard

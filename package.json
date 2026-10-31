@@ -49,12 +49,8 @@
     "fix": "npm run format:fix && npm run lint:fix",
     "clean": "npm run clean --workspaces",
     "knip": "knip",
-    "version:bump": "node commands/mono-version.cjs",
-    "publish:npm": "node commands/mono-publish.cjs npm",
-    "publish:verdaccio": "node commands/mono-publish.cjs verdaccio",
-    "prepare": "node commands/version-guard.cjs install",
-    "x:type": "tsc -p tsconfig.json && npm run x:type --workspaces",
-    "x:banner": "node commands/readme-banner.cjs"
+    "prepare": "git config core.hooksPath .githooks || exit 0",
+    "x:type": "tsc -p tsconfig.json && npm run x:type --workspaces"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -65,7 +61,6 @@
     "eslint": "^10.13.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-jsdoc": "^65.4.2",
-    "figlet": "^1.12.0",
     "knip": "^6.43.0",
     "prettier": "^3.9.10",
     "rimraf": "^6.1.3",

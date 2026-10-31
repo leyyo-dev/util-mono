@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-builder",
-  "version": "4.1.5",
+  "version": "4.1.6",
   "description": "A fluent builder of the Leyyo platform for Node.js, for classes and interfaces",
   "keywords": [
     "leyyo",
@@ -38,7 +38,7 @@
     "node": ">=26"
   },
   "scripts": {
-    "build": "npm run clean && npm run x:build && npm run x:assets",
+    "build": "rimraf dist && tsc -p tsconfig.build.json && node -e \"const fs=require('node:fs');fs.existsSync('src/assets')&&fs.cpSync('src/assets','dist/assets',{recursive:true})\"",
     "test": "vitest run",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -51,13 +51,7 @@
     "fix": "npm run format:fix && npm run lint:fix",
     "clean": "rimraf dist",
     "clean:all": "rimraf dist",
-    "publish:npm": "npm run x:prepublish && npm publish --registry https://registry.npmjs.org",
-    "publish:verdaccio": "npm run x:prepublish && npm publish --registry http://localhost:4873",
-    "x:build": "tsc -p tsconfig.build.json",
-    "x:type": "tsc --noEmit",
-    "x:banner": "node ../../commands/readme-banner.cjs",
-    "x:assets": "node ../../commands/copy-assets.cjs",
-    "x:prepublish": "node ../../commands/git-clean.cjs && npm test && npm run build"
+    "x:type": "tsc --noEmit"
   },
   "peerDependencies": {
     "@leyyo/core": "^4.1.18"

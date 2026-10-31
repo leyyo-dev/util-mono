@@ -2,8 +2,9 @@
 
 Leyyo monorepo of small utilities for Node.js (the leyyo `mon` rules). Every utility lives in
 `workspaces/{role}` and is published as `@leyyo/util-{role}` (`workspaces/either` is
-`@leyyo/util-either`). The root `workspaces` field lists them in build order. `commands/` holds
-shared scripts copied verbatim; never edit them.
+`@leyyo/util-either`). The root `workspaces` field lists them in build order. The developer
+tools (version, commit, publish, banner) come from the global leyyo CLI (`npm i -g
+@leyyo/cli-runner`); nothing a CI runs needs it.
 
 ## Dependencies
 
@@ -42,6 +43,8 @@ standard TC39 decorators, `@leyyo/core` imported first.
 
 ## Before committing
 
-`npm run check` must pass. Every commit raises the version, the same in every workspace: run
-`npm run version:bump`. The pre-commit hook refuses a commit whose version is not greater than the
-one in `HEAD`.
+`npm run check` must pass. Every commit raises the version, the same in every workspace:
+`leyyo commit "<message>"` raises the build number when needed (`leyyo bump minor` and the like for
+a bigger step). The pre-commit hook (`leyyo guard`) refuses a commit whose version is not greater
+than the one in `HEAD`. `leyyo publish` pushes, tests, builds and publishes to Verdaccio what is
+not there yet.
