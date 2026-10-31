@@ -1,0 +1,109 @@
+import { DeveloperError } from '@leyyo/core';
+import type {
+  Builder,
+  BuilderCallback,
+  BuilderChain,
+  BuilderClass,
+  BuilderItemCallback,
+  BuilderLambda,
+  BuilderTuples,
+} from './types.ts';
+
+type Values = Record<PropertyKey, unknown>;
+
+class BuilderImpl implements Builder {
+  /** Every chain this builder made, so `retrieve` can tell a chain from a value. */
+  private readonly _chains = new WeakSet<object>();
+
+  build<T extends object>(
+    first?: BuilderClass<T> | Partial<T> | BuilderTuples<T>,
+    second?: Partial<T> | readonly unknown[],
+  ): BuilderChain<T> {
+    const target = this._create(first, second) as Values;
+    let callback: BuilderCallback<T> | undefined;
+    let onItem: BuilderItemCallback<T> | undefined;
+    let isFinalized = false;
+    const check = (control: string): void => {
+      if (isFinalized) {
+        throw new DeveloperError(
+          'leyyo.util.builder.finalized',
+          `${control} on a builder that is already finalized`,
+          { control },
+        );
+      }
+    };
+    const controls: Values = {
+      $finalize: (): T => {
+        check('$finalize');
+        isFinalized = true;
+        callback?.(target as T);
+        return target as T;
+      },
+      $callback: (fn: BuilderCallback<T>): BuilderChain<T> => {
+        check('$callback');
+        callback = fn;
+        return chain;
+      },
+      $setItem: (fn: BuilderItemCallback<T>): BuilderChain<T> => {
+        check('$setItem');
+        onItem = fn;
+        return chain;
+      },
+    };
+    const chain = new Proxy(target, {
+      get: (_target, key) => {
+        // Symbols (inspection, iteration) and `then` (awaiting a chain) are not setters.
+        if (typeof key === 'symbol' || key === 'then') {
+          return undefined;
+        }
+        if (Object.hasOwn(controls, key)) {
+          return controls[key];
+        }
+        return (value: unknown): BuilderChain<T> => {
+          check(key);
+          target[key] = value;
+          onItem?.(key as keyof T, value as T[keyof T]);
+          return chain;
+        };
+      },
+    }) as unknown as BuilderChain<T>;
+    this._chains.add(chain);
+    return chain;
+  }
+
+  retrieve<T extends object>(
+    lambda: BuilderLambda<T>,
+    first?: BuilderClass<T> | Partial<T> | BuilderTuples<T>,
+    second?: Partial<T> | readonly unknown[],
+  ): T {
+    const result = lambda(this.build<T>(first, second));
+    return this._chains.has(result) ? (result as BuilderChain<T>).$finalize() : (result as T);
+  }
+
+  /** The value a chain starts from, as `build` describes it. */
+  private _create<T extends object>(
+    first: BuilderClass<T> | Partial<T> | BuilderTuples<T> | undefined,
+    second: Partial<T> | readonly unknown[] | undefined,
+  ): T {
+    if (typeof first === 'function') {
+      if (Array.isArray(second)) {
+        return new first(...(second as never[]));
+      }
+      if (second instanceof first) {
+        return second;
+      }
+      return Object.assign(new first(), second);
+    }
+    if (Array.isArray(first)) {
+      const target: Values = {};
+      for (const [key, value] of first as BuilderTuples<T>) {
+        target[key] = value;
+      }
+      return target as T;
+    }
+    return { ...(first as Partial<T> | undefined) } as T;
+  }
+}
+
+/** The builder: `builder.build<Person>().name('Lena').age(50).$finalize()`. */
+export const builder: Builder = new BuilderImpl();

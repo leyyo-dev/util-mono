@@ -1,0 +1,41 @@
+# Contributing
+
+Leyyo monorepo of small utilities for Node.js (the leyyo `mon` rules). Every utility lives in
+`workspaces/{role}` and is published as `@leyyo/util-{role}` (`workspaces/either` is
+`@leyyo/util-either`). The root `workspaces` field lists them in build order. `commands/` holds
+shared scripts copied verbatim; never edit them.
+
+## Dependencies
+
+- `@leyyo/core` comes from the registry (leyyo/common-mono publishes it). It is a peer dependency
+  of every package, and a dev dependency for its own tests.
+- A package that builds on another one of this repository has it as a peer dependency too
+  (`@leyyo/util-enveloper` on `@leyyo/util-either`), linked with `"*"` as a dev dependency.
+- There is no `util-contracts` and no `util-types`: the packages share nothing but `@leyyo/core`.
+- Inside this repository packages resolve to their source through the `@leyyo/util-mono`
+  condition (tsconfig `customConditions`, Vitest `resolve.conditions`), in builds to `dist/`.
+  Every Leyyo monorepo has its own condition, so packages of another one resolve to their `dist/`.
+
+## Code
+
+The code rules of leyyo/common-mono's `CONTRIBUTING.md` apply here as they are: English, JSDoc on
+every export, `.ts` extensions in relative imports, `import type`, full strictness, no `any`,
+standard TC39 decorators, `@leyyo/core` imported first.
+
+- Every package registers itself with `packageGuard` of `@leyyo/core` in its `index.ts`.
+- Mistakes of the caller are `DeveloperError`s with a key under the package:
+  `leyyo.util.{role}.{mistake}`.
+
+## Tests
+
+- Vitest; tests live in each package's `test/` folder as `*.test.ts`, with hierarchical ids
+  (`[1.1.2] ...`).
+- Every package tests its guard in `test/guard.test.ts`.
+- Test runs are quiet: console output shows only for failing tests, and test workers write
+  nothing to stdout (`vitest.setup.ts`).
+
+## Before committing
+
+`npm run check` must pass. Every commit raises the version, the same in every workspace: run
+`npm run version:bump`. The pre-commit hook refuses a commit whose version is not greater than the
+one in `HEAD`.
