@@ -93,6 +93,10 @@ class CollectionImpl implements Collection {
     // The rules below decide what they know; anything else is left to the deep comparison of
     // es-toolkit. `DeepKey` writes the same rules as texts, so the two must change together.
     return isEqualWith(first, second, (a: unknown, b: unknown): boolean | undefined => {
+      // A value is always equal to itself, whatever `compare` says.
+      if (Object.is(a, b)) {
+        return true;
+      }
       const decided = options.compare?.(a, b);
       if (decided !== undefined) {
         return decided;

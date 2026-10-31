@@ -87,10 +87,11 @@ collection.isEqual(a, b, { compare: (x, y) => (isLegacy(x) ? x.id === y.id : und
 ```
 
 - `shouldMatchBigint`: a number and a bigint of the same value are equal.
-- `shouldCompareInstancesByReference`: objects other than plain objects, arrays, dates, maps and
-  sets (class instances, boxed primitives, typed arrays, ...) are equal only when they are the
-  same object. Instances of a class with `@ItemKey` are compared by their key either way.
-- `compare`: decides two values first, nested ones too; `undefined` leaves them to the rules.
+- `shouldCompareInstancesByReference`: objects other than plain objects, arrays, dates, regular
+  expressions, maps and sets (class instances, boxed primitives, typed arrays, ...) are equal only
+  when they are the same object. Instances of a class with `@ItemKey` are compared by their key either way.
+- `compare`: decides two values first, nested ones too; `undefined` leaves them to the rules. A
+  value and itself are always equal; `compare` is not asked about them.
 
 `deepKey(options)` makes any method that takes `by` compare deeply, with the same rules as
 `isEqual` (without `compare`): `collection.unique(items, collection.deepKey())` drops a second

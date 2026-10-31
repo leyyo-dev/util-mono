@@ -183,6 +183,15 @@ describe('[1.5] equality options', () => {
       false,
     );
   });
+
+  it('[1.5.4] a value is equal to itself whatever compare says; regexps by value', () => {
+    const never = (a: unknown): boolean | undefined => (a instanceof Date ? false : undefined);
+    const date = new Date('x');
+    expect(collection.isEqual(date, date, { compare: never })).toBe(true);
+    expect(collection.isEqual([date], [date], { compare: never })).toBe(true);
+    expect(collection.isEqual(/a/g, /a/g, ref)).toBe(true);
+    expect(collection.isEqual(/a/g, /a/i, ref)).toBe(false);
+  });
 });
 
 describe('[1.6] deep keys', () => {

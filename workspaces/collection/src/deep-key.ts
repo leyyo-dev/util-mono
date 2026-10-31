@@ -9,7 +9,7 @@ const isPlainRecord = (value: object): boolean => {
 
 /**
  * Whether an object is compared by reference when `shouldCompareInstancesByReference` is on:
- * anything but plain objects, arrays, dates, maps and sets.
+ * anything but plain objects, arrays, dates, regular expressions, maps and sets.
  */
 export const isInstance = (value: unknown): boolean =>
   typeof value === 'object' &&
@@ -17,6 +17,7 @@ export const isInstance = (value: unknown): boolean =>
   !isPlainRecord(value) &&
   !Array.isArray(value) &&
   !(value instanceof Date) &&
+  !(value instanceof RegExp) &&
   !(value instanceof Map) &&
   !(value instanceof Set);
 

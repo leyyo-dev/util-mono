@@ -15,7 +15,8 @@ export interface DeepKeyOptions {
   /** Whether a number and a bigint of the same value are equal: `5` and `5n`; `false` by default. */
   readonly shouldMatchBigint?: boolean;
   /**
-   * Whether objects other than plain objects, arrays, dates, maps and sets (class instances,
+   * Whether objects other than plain objects, arrays, dates, regular expressions, maps and sets
+   * (class instances,
    * boxed primitives, typed arrays, ...) are equal only when they are the same object; `false` by
    * default, so they are compared field by field. Instances of a class with `@ItemKey` are
    * compared by their key either way.
@@ -27,7 +28,7 @@ export interface DeepKeyOptions {
 export interface EqualOptions extends DeepKeyOptions {
   /**
    * Decides two values first, also nested ones: `true` or `false` settles them, `undefined` leaves
-   * them to the other rules.
+   * them to the other rules. It is not asked about a value and itself, which is always equal.
    */
   readonly compare?: (first: unknown, second: unknown) => boolean | undefined;
 }
