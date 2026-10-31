@@ -22,14 +22,15 @@
 # @leyyo/util-mono
 
 Small utilities of the Leyyo platform for Node.js: a value with one of two choices, a fluent
-builder and error envelopes. The core (`@leyyo/core`) lives in leyyo/common-mono and is installed
+builder, error envelopes and masked ids. The core (`@leyyo/core`) lives in leyyo/common-mono and is installed
 from the registry. All workspaces share one version.
 
-| Workspace | Folder                 | Package                 | What it is                                                    |
-| --------- | ---------------------- | ----------------------- | ------------------------------------------------------------- |
-| either    | `workspaces/either`    | `@leyyo/util-either`    | `Either`: a value that holds one of two choices               |
-| builder   | `workspaces/builder`   | `@leyyo/util-builder`   | a fluent chain of setters for classes and interfaces          |
-| enveloper | `workspaces/enveloper` | `@leyyo/util-enveloper` | runs a callback and decides what its error becomes (`Either`) |
+| Workspace | Folder                 | Package                 | What it is                                                        |
+| --------- | ---------------------- | ----------------------- | ----------------------------------------------------------------- |
+| either    | `workspaces/either`    | `@leyyo/util-either`    | `Either`: a value that holds one of two choices                   |
+| builder   | `workspaces/builder`   | `@leyyo/util-builder`   | a fluent chain of setters for classes and interfaces              |
+| enveloper | `workspaces/enveloper` | `@leyyo/util-enveloper` | runs a callback and decides what its error becomes (`Either`)     |
+| cloak     | `workspaces/cloak`     | `@leyyo/util-cloak`     | masked ids: incremental integer ids shown outside in another form |
 
 More utilities come later; see `docs/todo.md`.
 

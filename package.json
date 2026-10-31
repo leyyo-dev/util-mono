@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-mono",
-  "description": "Small utilities of the Leyyo platform for Node.js: Either, a fluent builder and error envelopes",
+  "description": "Small utilities of the Leyyo platform for Node.js: Either, a fluent builder, error envelopes and masked ids",
   "private": true,
   "keywords": [
     "leyyo",
@@ -24,7 +24,8 @@
   "workspaces": [
     "workspaces/either",
     "workspaces/builder",
-    "workspaces/enveloper"
+    "workspaces/enveloper",
+    "workspaces/cloak"
   ],
   "engines": {
     "node": ">=26"
