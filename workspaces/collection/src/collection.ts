@@ -8,8 +8,17 @@ import {
   uniqBy,
 } from 'es-toolkit';
 import { get } from 'es-toolkit/compat';
+import { DeepKey, isInstance } from './deep-key.ts';
 import { ItemLookup } from './item.ts';
-import type { Collection, ItemCompareFn, ItemKeyFn, SortKeysOptions } from './types.ts';
+import type {
+  Collection,
+  DeepKeyOptions,
+  EqualOptions,
+  ItemCompareFn,
+  ItemKeyFn,
+  SortKeysOptions,
+  SortOptions,
+} from './types.ts';
 
 /** The rank of a type in the natural order of mixed values. */
 const RANK: Readonly<Record<string, number>> = {
@@ -54,12 +63,13 @@ class CollectionImpl implements Collection {
     return seeds.every((seed) => keys.has(key(seed)));
   }
 
-  sort<T>(items: readonly T[], compare?: ItemCompareFn<T>): T[] {
-    if (compare !== undefined) {
-      return items.toSorted(compare);
+  sort<T>(items: readonly T[], compareOrOptions?: ItemCompareFn<T> | SortOptions): T[] {
+    if (typeof compareOrOptions === 'function') {
+      return items.toSorted(compareOrOptions);
     }
-    const lookup = this._lookup();
-    return items.toSorted((a, b) => lookup.orderOf(a, b)?.(a, b) ?? this._natural(a, b));
+    const collator = compareOrOptions?.collator;
+    const lookup = this._lookup(collator);
+    return items.toSorted((a, b) => lookup.orderOf(a, b)?.(a, b) ?? this._natural(a, b, collator));
   }
 
   orderByKeys<T>(items: readonly T[], keys: readonly unknown[], by?: ItemKeyFn<T>): T[] {
@@ -78,16 +88,39 @@ class CollectionImpl implements Collection {
     return shuffle([...items]);
   }
 
-  isEqual(first: unknown, second: unknown): boolean {
+  isEqual(first: unknown, second: unknown, options: EqualOptions = {}): boolean {
     const lookup = this._lookup();
-    // Two keyed instances are equal when they share the class and the key; anything else is
-    // left to the deep comparison of es-toolkit.
-    return isEqualWith(first, second, (a: unknown, b: unknown) =>
-      lookup.hasKey(a) && lookup.hasKey(b)
-        ? (a as object).constructor === (b as object).constructor &&
+    // The rules below decide what they know; anything else is left to the deep comparison of
+    // es-toolkit. `DeepKey` writes the same rules as texts, so the two must change together.
+    return isEqualWith(first, second, (a: unknown, b: unknown): boolean | undefined => {
+      const decided = options.compare?.(a, b);
+      if (decided !== undefined) {
+        return decided;
+      }
+      if (lookup.hasKey(a) && lookup.hasKey(b)) {
+        return (
+          (a as object).constructor === (b as object).constructor &&
           this._sameValueZero(lookup.keyOf(a), lookup.keyOf(b))
-        : undefined,
-    );
+        );
+      }
+      if (options.shouldMatchBigint === true) {
+        if (typeof a === 'bigint' && typeof b === 'number') {
+          return Number.isInteger(b) && BigInt(b) === a;
+        }
+        if (typeof a === 'number' && typeof b === 'bigint') {
+          return Number.isInteger(a) && BigInt(a) === b;
+        }
+      }
+      if (options.shouldCompareInstancesByReference === true && (isInstance(a) || isInstance(b))) {
+        return a === b;
+      }
+      return undefined;
+    });
+  }
+
+  deepKey(options: DeepKeyOptions = {}): ItemKeyFn<unknown> {
+    const deep = new DeepKey(this._lookup(), options);
+    return (item) => deep.of(item);
   }
 
   get(value: unknown, path: string | readonly (string | number)[]): unknown {
@@ -108,12 +141,12 @@ class CollectionImpl implements Collection {
   }
 
   /** A lookup of item classes for one call. */
-  private _lookup(): ItemLookup {
-    return new ItemLookup((a, b) => this._natural(a, b));
+  private _lookup(collator?: Intl.Collator): ItemLookup {
+    return new ItemLookup((a, b) => this._natural(a, b, collator));
   }
 
   /** The natural order: numbers and bigints, then texts, dates and booleans; `undefined` last. */
-  private _natural(first: unknown, second: unknown): number {
+  private _natural(first: unknown, second: unknown, collator?: Intl.Collator): number {
     if (first === undefined || second === undefined) {
       return first === second ? 0 : first === undefined ? 1 : -1;
     }
@@ -124,6 +157,9 @@ class CollectionImpl implements Collection {
     }
     const a = first instanceof Date ? first.getTime() : first;
     const b = second instanceof Date ? second.getTime() : second;
+    if (collator !== undefined && typeof a === 'string' && typeof b === 'string') {
+      return collator.compare(a, b);
+    }
     if (
       (typeof a === 'number' ||
         typeof a === 'bigint' ||

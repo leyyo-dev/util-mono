@@ -10,6 +10,37 @@ export type ItemKeySource = string | ItemKeyFn<never>;
 /** How `@ItemOrder` orders the items: by a property in natural order, or a compare function. */
 export type ItemOrderSource = string | ItemCompareFn<never>;
 
+/** Options of `collection.deepKey`; the same as those of `collection.isEqual` without `compare`. */
+export interface DeepKeyOptions {
+  /** Whether a number and a bigint of the same value are equal: `5` and `5n`; `false` by default. */
+  readonly shouldMatchBigint?: boolean;
+  /**
+   * Whether objects other than plain objects, arrays, dates, maps and sets (class instances,
+   * boxed primitives, typed arrays, ...) are equal only when they are the same object; `false` by
+   * default, so they are compared field by field. Instances of a class with `@ItemKey` are
+   * compared by their key either way.
+   */
+  readonly shouldCompareInstancesByReference?: boolean;
+}
+
+/** Options of `collection.isEqual`. */
+export interface EqualOptions extends DeepKeyOptions {
+  /**
+   * Decides two values first, also nested ones: `true` or `false` settles them, `undefined` leaves
+   * them to the other rules.
+   */
+  readonly compare?: (first: unknown, second: unknown) => boolean | undefined;
+}
+
+/** Options of `collection.sort`. */
+export interface SortOptions {
+  /**
+   * Orders texts by a language: `new Intl.Collator()` for the default one, `new
+   * Intl.Collator('tr')` for Turkish. Without it, texts are ordered by code point.
+   */
+  readonly collator?: Intl.Collator;
+}
+
 /** Options of `collection.sortKeys`. */
 export interface SortKeysOptions {
   /** Whether nested plain objects (also inside arrays) are sorted too; `true` by default. */
@@ -37,10 +68,14 @@ export interface Collection {
   /** Whether `items` holds every one of `seeds`. */
   includesEvery<T>(items: readonly T[], seeds: readonly T[], by?: ItemKeyFn<T>): boolean;
   /**
-   * The items in order. Without `compare`, instances of a class with `@ItemOrder` follow it;
-   * numbers, bigints, texts and dates follow their natural order; `undefined` goes last.
+   * The items in order, by `compare`. Without it, instances of a class with `@ItemOrder` follow
+   * it, and other values their natural order: numbers and bigints, then texts, dates, booleans and
+   * any other value, `undefined` last; values of one kind by their value, texts by code point or
+   * by `options.collator`.
    */
   sort<T>(items: readonly T[], compare?: ItemCompareFn<T>): T[];
+  /** {@inheritDoc Collection.(sort:1)} */
+  sort<T>(items: readonly T[], options: SortOptions): T[];
   /**
    * The items in the order of `keys`, e.g. records loaded by ids put back in the order of the
    * ids; items whose key is not in `keys` follow in their own order.
@@ -54,7 +89,13 @@ export interface Collection {
    * Whether two values are deeply equal: plain objects, arrays, maps, sets, dates, ... Instances
    * of a class with `@ItemKey` are equal when their keys are.
    */
-  isEqual(first: unknown, second: unknown): boolean;
+  isEqual(first: unknown, second: unknown, options?: EqualOptions): boolean;
+  /**
+   * A `by` that compares items deeply, as `isEqual` does with the same options:
+   * `collection.unique(items, collection.deepKey())` drops a second `{ a: 1 }`. It writes each
+   * item as a text, so a call stays one pass.
+   */
+  deepKey(options?: DeepKeyOptions): ItemKeyFn<unknown>;
   /**
    * The value at `path` (`'a.b[0].c'` or `['a', 'b', 0, 'c']`); `undefined` when it is not there.
    */

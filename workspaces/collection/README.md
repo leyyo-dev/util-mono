@@ -75,6 +75,35 @@ Both decorators are defined through the registry of `@leyyo/core`; subclasses in
 override them with their own. A key or an order that is neither a property name nor a function is
 a `DeveloperError` (`leyyo.util.collection.invalid-item-key`, `...invalid-item-order`).
 
+## Deep comparison
+
+`isEqual` compares plain objects, arrays, maps, sets, dates, typed arrays and class instances
+field by field, as es-toolkit does. Its options change that:
+
+```ts
+collection.isEqual(5, 5n, { shouldMatchBigint: true }); // true
+collection.isEqual(new User(1), new User(1), { shouldCompareInstancesByReference: true }); // false
+collection.isEqual(a, b, { compare: (x, y) => (isLegacy(x) ? x.id === y.id : undefined) });
+```
+
+- `shouldMatchBigint`: a number and a bigint of the same value are equal.
+- `shouldCompareInstancesByReference`: objects other than plain objects, arrays, dates, maps and
+  sets (class instances, boxed primitives, typed arrays, ...) are equal only when they are the
+  same object. Instances of a class with `@ItemKey` are compared by their key either way.
+- `compare`: decides two values first, nested ones too; `undefined` leaves them to the rules.
+
+`deepKey(options)` makes any method that takes `by` compare deeply, with the same rules as
+`isEqual` (without `compare`): `collection.unique(items, collection.deepKey())` drops a second
+`{ a: 1 }`. It writes each item as a text, so a call stays one pass.
+
+## Order
+
+`sort(items)` orders instances of a class with `@ItemOrder` by it, and other values naturally:
+numbers and bigints first, then texts, dates, booleans and any other value, `undefined` last;
+values of one kind by their value. Texts go by code point (`B` before `a`) unless a collator is
+given: `collection.sort(names, { collator: new Intl.Collator('tr') })`. `@ItemOrder('name')`
+follows the collator too. Any other order is a compare function: `collection.sort(items, fn)`.
+
 ## Methods
 
 | Method                             | What it gives                                           |
