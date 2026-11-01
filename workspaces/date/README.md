@@ -64,7 +64,8 @@ Months keep their day inside the month: Jan 31 plus a month is Feb 28 (or 29).
 - `TimeEdge` (`TimeEdgeItems`): `start`, `end`, for the `edge` of a `RelativeTime`.
 
 The names and meanings are the same as those of the date validators of leyyo/rule-mono
-(`@After`, `@Before`, `@InRange`).
+(`@After`, `@Before`, `@InRange`). Their English texts are in `dist/assets/i18n/en.json`
+under `leyyo.util.TimeUnit`, `leyyo.util.DatePart` and `leyyo.util.TimeEdge`.
 
 ## Errors
 

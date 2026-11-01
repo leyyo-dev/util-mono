@@ -1,0 +1,32 @@
+{
+  "leyyo.util.TimeUnit": {
+    "year": "Year",
+    "quarter": "Quarter",
+    "month": "Month",
+    "week": "Week",
+    "day": "Day",
+    "hour": "Hour",
+    "minute": "Minute",
+    "second": "Second",
+    "millisecond": "Millisecond"
+  },
+  "leyyo.util.DatePart": {
+    "year": "Year",
+    "quarter": "Quarter",
+    "month": "Month",
+    "month-of-quarter": "Month of the quarter",
+    "week": "Week of the year",
+    "week-of-month": "Week of the month",
+    "day": "Day of the month",
+    "day-of-week": "Day of the week",
+    "day-of-year": "Day of the year",
+    "hour": "Hour",
+    "minute": "Minute",
+    "second": "Second",
+    "millisecond": "Millisecond"
+  },
+  "leyyo.util.TimeEdge": {
+    "start": "Start",
+    "end": "End"
+  }
+}

@@ -31,6 +31,9 @@ standard TC39 decorators, `@leyyo/core` imported first.
 - Every package registers itself with `packageGuard` of `@leyyo/core` in its `index.ts`; a
   package that defines decorators does it in its own `guard.ts`, imported first, so a second copy
   fails before it defines them again.
+- A package with literals ships their English texts in `src/assets/i18n/en.json`, under
+  `leyyo.util.<TypeName>` (the leyyo `txt` rule); its `test/texts.test.ts` checks that every value
+  has one.
 - Mistakes of the caller are `DeveloperError`s with a key under the package:
   `leyyo.util.{role}.{mistake}`.
 

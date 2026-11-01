@@ -59,7 +59,8 @@ are and which id comes next, nothing more.
 
 Every method but `uuid` takes `{ minLength }` (1 to 32, `1` by default): shorter masked ids are
 padded. `uuid` takes `{ hasHyphens }` (`true` by default); its id `0` is the nil UUID. The kinds are
-listed in `CloakKindItems`, their type is `CloakKind`.
+listed in `CloakKindItems`, their type is `CloakKind`. Their English texts are in `dist/assets/i18n/en.json`
+under `leyyo.util.CloakKind`.
 
 The masked ids are the same as those of the legacy `@leyyo/mask-id` for the same pattern and
 minimum length, so ids already given out stay valid.

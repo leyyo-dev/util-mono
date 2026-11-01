@@ -1,0 +1,13 @@
+{
+  "leyyo.util.CloakKind": {
+    "integer": "Digits",
+    "hex": "Hex digits",
+    "letter": "Letters",
+    "lower": "Lower case letters",
+    "upper": "Upper case letters",
+    "base36": "Digits and lower case letters",
+    "base62": "Digits and letters",
+    "uuid": "UUID",
+    "custom": "Custom characters"
+  }
+}
