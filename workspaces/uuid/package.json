@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-uuid",
-  "version": "4.1.6",
+  "version": "4.1.7",
   "description": "UUIDs of the Leyyo platform for Node.js: v4 and v7, validation and versions, on uuid",
   "keywords": [
     "leyyo",

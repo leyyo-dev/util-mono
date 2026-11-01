@@ -14,7 +14,8 @@ tools (version, commit, publish, banner) come from the global leyyo CLI (`npm i 
   (`@leyyo/util-enveloper` on `@leyyo/util-either`), linked with `"*"` as a dev dependency.
 - A package that wraps a library (`es-toolkit`, `date-fns`, `uuid`, `sanitize-html`) has it as
   its own dependency; only that package installs it.
-- There is no `util-contracts` and no `util-types`: the packages share nothing but `@leyyo/core`.
+- There is no `util-contracts`; `@leyyo/util-types` holds only utility types, and the other
+  packages share nothing but `@leyyo/core`.
 - Inside this repository packages resolve to their source through the `@leyyo/util-mono`
   condition (tsconfig `customConditions`, Vitest `resolve.conditions`), in builds to `dist/`.
   Every Leyyo monorepo has its own condition, so packages of another one resolve to their `dist/`.
