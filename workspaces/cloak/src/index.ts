@@ -1,6 +1,6 @@
 import { packageGuard } from '@leyyo/core';
 
-packageGuard.register('@leyyo/util-cloak');
+packageGuard.register('@leyyo/util-cloak', import.meta.url);
 
 export { cloak } from './cloak.ts';
 export { CloakKindItems } from './cloak-kind.ts';

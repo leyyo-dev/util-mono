@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-date",
-  "version": "4.1.8",
+  "version": "4.1.9",
   "description": "Dates of the Leyyo platform for Node.js: adding time, start and end of a unit, parts of a date, in UTC on date-fns",
   "keywords": [
     "leyyo",
@@ -54,10 +54,10 @@
     "x:type": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@leyyo/core": "^4.1.18"
+    "@leyyo/core": "^4.1.44"
   },
   "devDependencies": {
-    "@leyyo/core": "^4.1.18"
+    "@leyyo/core": "^4.1.44"
   },
   "dependencies": {
     "@date-fns/utc": "^2.1.1",
