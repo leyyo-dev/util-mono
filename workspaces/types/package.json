@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-types",
-  "version": "4.1.9",
+  "version": "4.1.10",
   "description": "Utility types of the Leyyo platform, for Node.js and front ends alike: object keys by type, exclusive choices, JSON values, key cases and lazy values",
   "keywords": [
     "leyyo",
@@ -38,7 +38,7 @@
     "node": ">=26"
   },
   "scripts": {
-    "build": "rimraf dist && tsc -p tsconfig.build.json && node -e \"const fs=require('node:fs');fs.existsSync('src/assets')&&fs.cpSync('src/assets','dist/assets',{recursive:true})\"",
+    "build": "rimraf dist && tsc -p tsconfig.build.json && node -e \"const fs=require('node:fs');fs.existsSync('src/assets')&&fs.cpSync('src/assets','dist/assets',{recursive:true})\" && leyyo-build manifest",
     "test": "vitest run",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
