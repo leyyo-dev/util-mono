@@ -1,6 +1,5 @@
-import { packageGuard } from '@leyyo/core';
-
-packageGuard.register('@leyyo/util-date', import.meta.url);
+import './guard.ts';
+import './literals.ts';
 
 export { dateTool } from './date.tool.ts';
 export { DatePartItems } from './date-part.ts';
