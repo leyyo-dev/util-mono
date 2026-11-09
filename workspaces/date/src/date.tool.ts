@@ -119,7 +119,11 @@ class DateToolImpl implements DateTool {
 
   part(date: DateInput, part: DatePart): number {
     if (!(DatePartItems as readonly string[]).includes(part)) {
-      throw new DeveloperError('leyyo.util.date.invalid-part', { part });
+      throw new DeveloperError('leyyo.util.date.invalid-part', {
+        part,
+        hint: `dateTool.part reads one of the parts ${DatePartItems.join(', ')}.`,
+        fix: `Pass one of them, e.g. dateTool.part(date, '${DatePartItems[0]}').`,
+      });
     }
     return PART[part](this._read(date));
   }
@@ -153,7 +157,11 @@ class DateToolImpl implements DateTool {
         ? new Date(date)
         : undefined;
     if (value === undefined || Number.isNaN(value.getTime())) {
-      throw new DeveloperError('leyyo.util.date.invalid-date', { type: typeof date });
+      throw new DeveloperError('leyyo.util.date.invalid-date', {
+        type: typeof date,
+        hint: 'A date is a Date, milliseconds since the epoch or a text new Date reads (ISO 8601), and it must be a valid time.',
+        fix: "Pass a valid Date, a number or an ISO 8601 text, e.g. dateTool.add('2026-01-31T00:00:00Z', 1, 'month'); check a value from outside before passing it.",
+      });
     }
     return value;
   }
@@ -165,14 +173,22 @@ class DateToolImpl implements DateTool {
 
   private _checkAmount(amount: number): number {
     if (!Number.isSafeInteger(amount)) {
-      throw new DeveloperError('leyyo.util.date.invalid-amount', { amount });
+      throw new DeveloperError('leyyo.util.date.invalid-amount', {
+        amount,
+        hint: 'Dates move by whole units, so the amount is a safe integer (negative goes back).',
+        fix: "Pass a whole number, e.g. dateTool.add(date, -2, 'day'); for part of a unit use a smaller unit (90 minutes, not 1.5 hours).",
+      });
     }
     return amount;
   }
 
   private _checkUnit(unit: TimeUnit): TimeUnit {
     if (!(TimeUnitItems as readonly string[]).includes(unit)) {
-      throw new DeveloperError('leyyo.util.date.invalid-unit', { unit });
+      throw new DeveloperError('leyyo.util.date.invalid-unit', {
+        unit,
+        hint: `Dates move by the units ${TimeUnitItems.join(', ')}.`,
+        fix: "Pass one of them, e.g. dateTool.add(date, 1, 'day').",
+      });
     }
     return unit;
   }

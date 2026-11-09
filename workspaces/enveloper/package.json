@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-enveloper",
-  "version": "4.1.13",
+  "version": "4.1.14",
   "description": "Error envelopes of the Leyyo platform for Node.js: swallow, handle, ignore, propagate and either",
   "keywords": [
     "leyyo",
@@ -54,11 +54,11 @@
     "x:type": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@leyyo/core": "^4.1.51",
+    "@leyyo/core": "^4.1.127",
     "@leyyo/util-either": "^4.1.0"
   },
   "devDependencies": {
-    "@leyyo/core": "^4.1.51",
+    "@leyyo/core": "^4.1.127",
     "@leyyo/util-either": "*"
   }
 }

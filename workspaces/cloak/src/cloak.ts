@@ -66,12 +66,21 @@ class CloakImpl implements Cloak {
   random(kind: CloakKind, length?: number): string {
     if (kind === 'custom') {
       if (length === undefined || !Number.isSafeInteger(length) || length < 2 || length > 62) {
-        throw new DeveloperError('leyyo.util.cloak.custom-length', { min: 2, max: 62 });
+        throw new DeveloperError('leyyo.util.cloak.custom-length', {
+          min: 2,
+          max: 62,
+          hint: 'A custom alphabet takes 2 to 62 distinct characters of 0-9a-zA-Z, so its length must be an integer in that range.',
+          fix: "Pass a length from 2 to 62: cloak.random('custom', 20).",
+        });
       }
       return this._shuffle(CHARS).slice(0, length);
     }
     if (!(CloakKindItems as readonly string[]).includes(kind)) {
-      throw new DeveloperError('leyyo.util.cloak.invalid-kind', { kind });
+      throw new DeveloperError('leyyo.util.cloak.invalid-kind', {
+        kind,
+        hint: `random() makes the alphabet of a kind of cloak; the kinds are ${CloakKindItems.join(', ')}.`,
+        fix: "Pass one of the kinds: cloak.random('base62'), or cloak.random('custom', 20) for a custom alphabet.",
+      });
     }
     return this._shuffle(this._alphabet(kind));
   }
@@ -99,7 +108,12 @@ class CloakImpl implements Cloak {
    */
   private _checkPattern(kind: CloakKind, pattern: string, source: string, isFull: boolean): void {
     if (typeof pattern !== 'string') {
-      throw new DeveloperError('leyyo.util.cloak.invalid-pattern', { kind, type: typeof pattern });
+      throw new DeveloperError('leyyo.util.cloak.invalid-pattern', {
+        kind,
+        type: typeof pattern,
+        hint: 'The pattern is the shuffled alphabet of the cloak, its secret, and is always a string.',
+        fix: `Make one once with cloak.random('${kind}'${kind === 'custom' ? ', length' : ''}), keep it in a @Secret() field of the config and pass it: cloak.${kind}(config.order).`,
+      });
     }
     const chars = Array.from(pattern);
     const isLengthValid = isFull
@@ -110,6 +124,12 @@ class CloakImpl implements Cloak {
         kind,
         length: chars.length,
         expected: isFull ? source.length : `2-${String(source.length)}`,
+        hint: isFull
+          ? `A ${kind} pattern is its whole alphabet in a shuffled order, so it has exactly ${String(source.length)} characters.`
+          : `A custom pattern has 2 to ${String(source.length)} distinct characters of 0-9a-zA-Z.`,
+        fix: isFull
+          ? `Make the pattern with cloak.random('${kind}') and use it as it is, without adding or dropping characters.`
+          : "Make the pattern with cloak.random('custom', length), length from 2 to 62.",
       });
     }
     const duplicates = chars.filter((char, index) => chars.indexOf(char) !== index);
@@ -117,11 +137,18 @@ class CloakImpl implements Cloak {
       throw new DeveloperError('leyyo.util.cloak.duplicate-chars', {
         kind,
         $sensitive: { duplicates },
+        hint: 'Each character of the pattern stands for one digit, so a repeated one would make two ids write the same text.',
+        fix: `Make the pattern with cloak.random('${kind}'${kind === 'custom' ? ', length' : ''}) instead of writing it by hand.`,
       });
     }
     const unknown = chars.filter((char) => !source.includes(char));
     if (unknown.length > 0) {
-      throw new DeveloperError('leyyo.util.cloak.unknown-chars', { kind, $sensitive: { unknown } });
+      throw new DeveloperError('leyyo.util.cloak.unknown-chars', {
+        kind,
+        $sensitive: { unknown },
+        hint: `A ${kind} pattern holds only the characters of its alphabet, so masked ids stay in the form the kind promises.`,
+        fix: `Make the pattern with cloak.random('${kind}'${kind === 'custom' ? ', length' : ''}), or pick the kind whose alphabet the pattern has.`,
+      });
     }
   }
 
@@ -134,6 +161,8 @@ class CloakImpl implements Cloak {
       throw new DeveloperError('leyyo.util.cloak.invalid-min-length', {
         min: 1,
         max: MAX_MIN_LENGTH,
+        hint: `minLength is the shortest masked id, an integer from 1 to ${String(MAX_MIN_LENGTH)}.`,
+        fix: `Pass an integer from 1 to ${String(MAX_MIN_LENGTH)}, e.g. cloak.base62(pattern, { minLength: 8 }), or leave it out for 1.`,
       });
     }
     return minLength;

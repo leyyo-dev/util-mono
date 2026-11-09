@@ -117,6 +117,10 @@ export class CloakCodecImpl implements CloakCodec {
       throw new DeveloperError('leyyo.util.cloak.invalid-id', {
         kind: this.kind,
         type: typeof id,
+        hint: this._isUuid
+          ? 'A uuid cloak writes non-negative integer ids below 2^128, given as a safe integer number or a bigint.'
+          : 'A cloak writes non-negative integer ids, given as a safe integer number or a bigint.',
+        fix: 'Pass the id as it is stored, e.g. codec.encode(order.id); an id above Number.MAX_SAFE_INTEGER goes in as a bigint: codec.encode(BigInt(row.id)).',
       });
     }
     return value;

@@ -2,9 +2,13 @@ import { DeveloperError, registry, type AnyClass } from '@leyyo/core';
 import type { ItemCompareFn, ItemKeyFn, ItemKeySource, ItemOrderSource } from './types.ts';
 
 /** Checks that a source is a property name or a function. */
-const checkSource = (key: string, source: unknown): void => {
+const checkSource = (key: string, decorator: string, source: unknown): void => {
   if (!((typeof source === 'string' && source.length > 0) || typeof source === 'function')) {
-    throw new DeveloperError(key, { type: typeof source });
+    throw new DeveloperError(key, {
+      type: typeof source,
+      hint: `@${decorator} reads its value from the item, so it takes a property name or a function of the item.`,
+      fix: `@${decorator}('id') for a property, or @${decorator}((p: Product) => p.sku) for a function.`,
+    });
   }
 };
 
@@ -12,7 +16,7 @@ const itemKeyDef = registry.define<ItemKeySource>({
   fqn: 'leyyo.util.ItemKey',
   targets: ['class'],
   validate: (source) => {
-    checkSource('leyyo.util.collection.invalid-item-key', source);
+    checkSource('leyyo.util.collection.invalid-item-key', 'ItemKey', source);
   },
 });
 
@@ -20,7 +24,7 @@ const itemOrderDef = registry.define<ItemOrderSource>({
   fqn: 'leyyo.util.ItemOrder',
   targets: ['class'],
   validate: (source) => {
-    checkSource('leyyo.util.collection.invalid-item-order', source);
+    checkSource('leyyo.util.collection.invalid-item-order', 'ItemOrder', source);
   },
 });
 

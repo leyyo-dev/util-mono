@@ -28,7 +28,11 @@ class BuilderImpl implements Builder {
         throw new DeveloperError(
           'leyyo.util.builder.finalized',
           `${control} on a builder that is already finalized`,
-          { control },
+          {
+            control,
+            hint: '$finalize ends a chain and hands its object on; after it the chain takes no more calls.',
+            fix: 'Set every value and $callback/$setItem before $finalize(), and call $finalize() once; start a new chain with builder.build(...) for another object.',
+          },
         );
       }
     };

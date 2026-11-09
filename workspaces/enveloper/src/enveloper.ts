@@ -110,6 +110,10 @@ class EnveloperImpl implements Enveloper {
         throw new DeveloperError(
           'leyyo.util.enveloper.async-on-other',
           'propagate takes an onOther that answers at once; use propagateAsync',
+          {
+            hint: 'propagate is synchronous, so it cannot wait for a promise that onOther returns.',
+            fix: 'Use await enveloper.propagateAsync(callback, { onOther }) with an async onOther, or make onOther return the error at once: onOther: (e) => ServiceUnavailableError.from(e).',
+          },
         );
       }
       throw mapped;
@@ -172,7 +176,15 @@ class EnveloperImpl implements Enveloper {
       throw new DeveloperError(
         'leyyo.util.enveloper.not-function',
         `${field} of ${method} is not a function`,
-        { method, field },
+        {
+          method,
+          field,
+          hint: `enveloper.${method} calls ${field}, so it must be a function.`,
+          fix:
+            field === 'onOther'
+              ? 'Pass a function that turns an error into the one to throw: onOther: (e) => ServiceUnavailableError.from(e).'
+              : `Pass the work as a function: enveloper.${method}(() => service.load(id)).`,
+        },
       );
     }
   }
