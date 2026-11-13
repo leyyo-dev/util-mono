@@ -37,6 +37,12 @@ standard TC39 decorators, `@leyyo/core` imported first.
 - Mistakes of the caller are `DeveloperError`s with a key under the package:
   `leyyo.util.{role}.{mistake}`.
 
+- `@leyyo/util-retry` is the one retry of the platform (the leyyo `prd.5.4` rule): an area keeps
+  only what is its own (which errors retry, where the server's wait comes from, its own limits)
+  and runs its tries with `retryTool.run`. http-mono uses it; other areas with their own retry
+  loops (broker-mono, queue-mono's memory and AWS drivers, sql-mono's transactions) move onto it
+  when they are touched next.
+
 ## Tests
 
 - Vitest; tests live in each package's `test/` folder as `*.test.ts`, with hierarchical ids

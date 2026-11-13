@@ -1,0 +1,81 @@
+/**
+ * How a work is tried again: how many times and how long to wait in between. An area keeps its
+ * own options (`@Retry` of http-mono) and passes them on; its own limits (e.g. at most 10 times)
+ * it checks itself.
+ */
+export interface RetryOptions {
+  /** Tries after the first one, a whole number of 0 or more; 0 runs the work once. */
+  readonly times: number;
+  /** The wait before the first try again, whole milliseconds; 100 by default. */
+  readonly delayMs?: number;
+  /**
+   * The longest wait, whole milliseconds: a doubled delay stops growing there, and a wait the
+   * server asks for that is longer ends the tries (the error is thrown). 30 000 by default.
+   */
+  readonly maxDelayMs?: number;
+  /** Doubles the wait before each further try (100, 200, 400 ms ...); `true` by default. */
+  readonly isBackoff?: boolean;
+}
+
+/** What `onRetry` hears before each wait. */
+export interface RetryAttempt {
+  /** The try that failed, 1 for the first one. */
+  readonly attempt: number;
+  /** The error it failed with. */
+  readonly error: unknown;
+  /** The wait before the next try, in milliseconds. */
+  readonly delayMs: number;
+}
+
+/** The options of `retryTool.run`: the retry and what the area knows about its errors. */
+export interface RetryRunOptions extends RetryOptions {
+  /** Whether an error is worth another try; every error by default. */
+  readonly isRetryable?: (e: unknown) => boolean;
+  /**
+   * The wait the server asked for with an error, in milliseconds (an HTTP `Retry-After`, read
+   * with `retryTool.afterOf`); `undefined` to wait as the options say.
+   */
+  readonly waitOf?: (e: unknown) => number | undefined;
+  /** Ends a wait early; the tries stop and `aborted` decides what is thrown. */
+  readonly signal?: AbortSignal | undefined;
+  /** Hears every failed try that is tried again, before its wait (logs, metrics). */
+  readonly onRetry?: (attempt: RetryAttempt) => void;
+  /**
+   * The error thrown when `signal` aborts during a wait, from the last error of the work; that
+   * error itself by default.
+   */
+  readonly aborted?: (e: unknown) => unknown;
+}
+
+/** Tries a work again: delays that double, a wait the server asks for, waits that abort. */
+export interface RetryTool {
+  /** The wait before the first try again when the options give none: 100 ms. */
+  readonly defaultDelayMs: number;
+  /** The longest wait when the options give none: 30 000 ms. */
+  readonly defaultMaxDelayMs: number;
+  /**
+   * Checks the options.
+   * @throws {DeveloperError} `leyyo.util.retry.invalid-options` for times, delayMs or maxDelayMs
+   * that is not a whole number of 0 or more.
+   */
+  check(options: RetryOptions): void;
+  /**
+   * The wait before try `attempt + 1` after try `attempt` failed (1 for the first one): `delayMs`,
+   * doubled every time with `isBackoff`, never longer than `maxDelayMs`.
+   */
+  delayOf(options: RetryOptions, attempt: number): number;
+  /**
+   * The milliseconds of a `Retry-After` value (HTTP and the protocols that copy it): whole
+   * seconds, or a date (0 when it has passed); `undefined` when there is none or it is unreadable.
+   */
+  afterOf(value: string | undefined): number | undefined;
+  /** Waits `ms`; a signal that aborts ends the wait early, without an error. */
+  wait(ms: number, signal?: AbortSignal): Promise<void>;
+  /**
+   * Runs `work`, and again as the options say while it fails with a retryable error; the last
+   * error is thrown. A wait the server asked for (`waitOf`) replaces the delay; one longer than
+   * `maxDelayMs` ends the tries.
+   * @throws {DeveloperError} `leyyo.util.retry.invalid-options`, see `check`.
+   */
+  run<R>(work: (attempt: number) => Promise<R>, options: RetryRunOptions): Promise<R>;
+}

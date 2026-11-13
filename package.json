@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-mono",
-  "description": "Small utilities of the Leyyo platform for Node.js: utility types, Either, a fluent builder, error envelopes, masked ids, collections, dates, UUIDs and HTML",
+  "description": "Small utilities of the Leyyo platform for Node.js: utility types, Either, a fluent builder, error envelopes, masked ids, collections, dates, UUIDs, HTML and retries",
   "private": true,
   "keywords": [
     "leyyo",
@@ -30,7 +30,8 @@
     "workspaces/collection",
     "workspaces/date",
     "workspaces/uuid",
-    "workspaces/html"
+    "workspaces/html",
+    "workspaces/retry"
   ],
   "engines": {
     "node": ">=26"
