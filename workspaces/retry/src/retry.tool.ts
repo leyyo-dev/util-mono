@@ -24,12 +24,34 @@ class RetryToolImpl implements RetryTool {
         });
       }
     }
+    const jitter = options.jitter;
+    if (
+      jitter !== undefined &&
+      jitter !== 'full' &&
+      jitter !== 'none' &&
+      (typeof jitter !== 'number' || !(jitter >= 0 && jitter <= 1))
+    ) {
+      throw new DeveloperError('leyyo.util.retry.invalid-options', {
+        option: 'jitter',
+        value: jitter,
+        hint: "jitter of a retry is 'full' (a random wait up to the delay), 'none' (the delay as it is) or a number from 0 to 1 (the delay ± that share of it).",
+        fix: "Give jitter as 'full', 'none' or a share such as 0.2, e.g. retryTool.run(work, { times: 3, jitter: 0.2 }).",
+      });
+    }
   }
 
-  delayOf(options: RetryOptions, attempt: number): number {
+  delayOf(options: RetryOptions, attempt: number, random: () => number = Math.random): number {
     const delayMs = options.delayMs ?? this.defaultDelayMs;
     const factor = options.isBackoff === false ? 1 : 2 ** Math.max(0, attempt - 1);
-    return Math.min(delayMs * factor, options.maxDelayMs ?? this.defaultMaxDelayMs);
+    const capped = Math.min(delayMs * factor, options.maxDelayMs ?? this.defaultMaxDelayMs);
+    const jitter = options.jitter ?? 'full';
+    if (jitter === 'none') {
+      return capped;
+    }
+    if (jitter === 'full') {
+      return Math.round(random() * capped);
+    }
+    return Math.max(0, Math.round(capped * (1 + jitter * (2 * random() - 1))));
   }
 
   afterOf(value: string | undefined): number | undefined {
@@ -77,7 +99,7 @@ class RetryToolImpl implements RetryTool {
         if (asked !== undefined && asked > maxDelayMs) {
           throw e;
         }
-        const delayMs = asked ?? this.delayOf(options, attempt);
+        const delayMs = asked ?? this.delayOf(options, attempt, options.random);
         options.onRetry?.({ attempt, error: e, delayMs });
         await this.wait(delayMs, options.signal);
         if (options.signal?.aborted === true) {

@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-collection",
-  "version": "4.1.15",
+  "version": "4.1.16",
   "description": "Arrays and objects of the Leyyo platform for Node.js: set operations, deep equality and item keys, on es-toolkit",
   "keywords": [
     "leyyo",

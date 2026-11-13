@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-types",
-  "version": "4.1.15",
+  "version": "4.1.16",
   "description": "Utility types of the Leyyo platform, for Node.js and front ends alike: object keys by type, exclusive choices, JSON values, key cases and lazy values",
   "keywords": [
     "leyyo",

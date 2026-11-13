@@ -25,8 +25,8 @@
 
 # @leyyo/util-retry
 
-Tries a work again: delays that double up to a limit, a wait the server asks for (`Retry-After`),
-waits that a signal ends. It is the one retry of the Leyyo platform: an area (HTTP, brokers,
+Tries a work again: delays that double up to a limit, spread at random (jitter), a wait the server
+asks for (`Retry-After`), waits that a signal ends. It is the one retry of the Leyyo platform: an area (HTTP, brokers,
 queues, SQL) keeps only what is its own, which errors are worth another try and where the server's
 wait comes from, and runs its tries here.
 
@@ -35,8 +35,9 @@ import { retryTool } from '@leyyo/util-retry';
 
 const answer = await retryTool.run((attempt) => callTheService(attempt), {
   times: 3, // tries after the first one
-  delayMs: 200, // 200, 400, 800 ms (isBackoff: false keeps 200)
+  delayMs: 200, // up to 200, 400, 800 ms (isBackoff: false keeps 200)
   maxDelayMs: 5_000,
+  jitter: 'full', // the default; 'none' or a share such as 0.2
   isRetryable: (e) => e instanceof ServiceUnavailableError,
   waitOf: (e) => retryTool.afterOf(headersOf(e)['retry-after']), // the server's wait wins
   signal, // an abort ends the wait
@@ -45,17 +46,38 @@ const answer = await retryTool.run((attempt) => callTheService(attempt), {
 });
 ```
 
-| Member                                | What it does                                                                                |
-| ------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `run(work, options)`                  | runs `work(attempt)` and again while it fails with a retryable error; throws the last error |
-| `check(options)`                      | refuses `times`, `delayMs`, `maxDelayMs` that are not whole numbers of 0 or more            |
-| `delayOf(options, n)`                 | the wait after try `n` failed: `delayMs`, doubled with `isBackoff`, at most `maxDelayMs`    |
-| `afterOf(value)`                      | the milliseconds of a `Retry-After`: whole seconds or a date; `undefined` when unreadable   |
-| `wait(ms, signal?)`                   | waits `ms`; an abort ends it early, without an error                                        |
-| `defaultDelayMs`, `defaultMaxDelayMs` | 100 ms and 30 000 ms, used when the options give none                                       |
+| Member                                | What it does                                                                                         |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `run(work, options)`                  | runs `work(attempt)` and again while it fails with a retryable error; throws the last error          |
+| `check(options)`                      | refuses `times`, `delayMs`, `maxDelayMs` that are not whole numbers of 0 or more, and a bad `jitter` |
+| `delayOf(options, n, random?)`        | the wait after try `n` failed: `delayMs`, doubled with `isBackoff`, at most `maxDelayMs`, jittered   |
+| `afterOf(value)`                      | the milliseconds of a `Retry-After`: whole seconds or a date; `undefined` when unreadable            |
+| `wait(ms, signal?)`                   | waits `ms`; an abort ends it early, without an error                                                 |
+| `defaultDelayMs`, `defaultMaxDelayMs` | 100 ms and 30 000 ms, used when the options give none                                                |
 
-A wait the server asks for (`waitOf`) replaces the delay; one longer than `maxDelayMs` ends the
-tries at once, so a caller never sleeps for minutes. Mistakes in the options are
+## Jitter
+
+Callers that failed together (a server restarted, a network blip) would try again together with
+plain doubling delays, and fail together again. The delay is therefore spread at random. With
+`delay = min(delayMs × 2^(n−1), maxDelayMs)` (without the doubling when `isBackoff` is `false`) and
+`r = random()` from 0 to 1:
+
+| `jitter`         | Wait                                | Range                   |
+| ---------------- | ----------------------------------- | ----------------------- |
+| `'full'` default | `round(r × delay)`                  | 0 … `delay`             |
+| `'none'`         | `delay`                             | exactly `delay`         |
+| a share `p`, 0–1 | `round(delay × (1 + p × (2r − 1)))` | `delay` ± `p` × `delay` |
+
+`'full'` is "Full Jitter" of the AWS Architecture Blog,
+[Exponential Backoff And Jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/):
+it spreads the load best and finishes the work in the fewest calls. A share is the jitter of the
+[gRPC connection backoff](https://github.com/grpc/grpc/blob/master/doc/connection-backoff.md)
+(0.2 there); like there, the wait may pass `maxDelayMs` by that share. `random` of the run options
+(`Math.random` by default) is the source; tests give a fixed one. Any other `jitter` is refused
+with `leyyo.util.retry.invalid-options`.
+
+A wait the server asks for (`waitOf`) is never jittered: it replaces the delay as it is; one
+longer than `maxDelayMs` ends the tries at once, so a caller never sleeps for minutes. Mistakes in the options are
 `DeveloperError`s with the key `leyyo.util.retry.invalid-options`. An area checks its own limits
 (at most 10 times, which methods may retry) itself.
 

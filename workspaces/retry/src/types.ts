@@ -15,7 +15,22 @@ export interface RetryOptions {
   readonly maxDelayMs?: number;
   /** Doubles the wait before each further try (100, 200, 400 ms ...); `true` by default. */
   readonly isBackoff?: boolean;
+  /**
+   * How the computed delay is spread, so that many callers that failed together do not try again
+   * together; `'full'` by default. See `RetryJitter`.
+   */
+  readonly jitter?: RetryJitter;
 }
+
+/**
+ * The jitter of a retry's delay, where `delay` is the computed (doubled, capped) delay:
+ * - `'full'`: a random wait from 0 up to `delay` ("Full Jitter" of the AWS Architecture Blog,
+ *   "Exponential Backoff And Jitter").
+ * - `'none'`: exactly `delay`.
+ * - a number `p` from 0 to 1: a random wait within `delay` ± `p` × `delay`, as the gRPC
+ *   connection backoff does with 0.2; the result may pass `maxDelayMs` by that share.
+ */
+export type RetryJitter = 'full' | 'none' | number;
 
 /** What `onRetry` hears before each wait. */
 export interface RetryAttempt {
@@ -41,6 +56,11 @@ export interface RetryRunOptions extends RetryOptions {
   /** Hears every failed try that is tried again, before its wait (logs, metrics). */
   readonly onRetry?: (attempt: RetryAttempt) => void;
   /**
+   * The source of the jitter's randomness, a number from 0 (inclusive) to 1 (exclusive);
+   * `Math.random` by default. Tests give a fixed one.
+   */
+  readonly random?: () => number;
+  /**
    * The error thrown when `signal` aborts during a wait, from the last error of the work; that
    * error itself by default.
    */
@@ -56,14 +76,16 @@ export interface RetryTool {
   /**
    * Checks the options.
    * @throws {DeveloperError} `leyyo.util.retry.invalid-options` for times, delayMs or maxDelayMs
-   * that is not a whole number of 0 or more.
+   * that is not a whole number of 0 or more, or a jitter that is not `'full'`, `'none'` or a
+   * number from 0 to 1.
    */
   check(options: RetryOptions): void;
   /**
-   * The wait before try `attempt + 1` after try `attempt` failed (1 for the first one): `delayMs`,
-   * doubled every time with `isBackoff`, never longer than `maxDelayMs`.
+   * The wait before try `attempt + 1` after try `attempt` failed (1 for the first one), in whole
+   * milliseconds: `delayMs`, doubled every time with `isBackoff`, never longer than `maxDelayMs`,
+   * then spread by `jitter` (see `RetryJitter`) with `random` (`Math.random` by default).
    */
-  delayOf(options: RetryOptions, attempt: number): number;
+  delayOf(options: RetryOptions, attempt: number, random?: () => number): number;
   /**
    * The milliseconds of a `Retry-After` value (HTTP and the protocols that copy it): whole
    * seconds, or a date (0 when it has passed); `undefined` when there is none or it is unreadable.
@@ -73,8 +95,8 @@ export interface RetryTool {
   wait(ms: number, signal?: AbortSignal): Promise<void>;
   /**
    * Runs `work`, and again as the options say while it fails with a retryable error; the last
-   * error is thrown. A wait the server asked for (`waitOf`) replaces the delay; one longer than
-   * `maxDelayMs` ends the tries.
+   * error is thrown. A wait the server asked for (`waitOf`) replaces the delay as it is, without
+   * jitter; one longer than `maxDelayMs` ends the tries.
    * @throws {DeveloperError} `leyyo.util.retry.invalid-options`, see `check`.
    */
   run<R>(work: (attempt: number) => Promise<R>, options: RetryRunOptions): Promise<R>;

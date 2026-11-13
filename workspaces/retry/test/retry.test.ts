@@ -70,20 +70,67 @@ describe('[1.1] check', () => {
       expect(error.params['fix']).toBeTypeOf('string');
     }
   });
+
+  it('[1.1.3] jitter is full, none or a share from 0 to 1', () => {
+    for (const jitter of ['full', 'none', 0, 0.2, 1] as const) {
+      expect(() => {
+        retryTool.check({ times: 1, jitter });
+      }).not.toThrow();
+    }
+    for (const jitter of ['half', -0.1, 1.5, Number.NaN, Infinity]) {
+      let error: unknown;
+      try {
+        retryTool.check({ times: 1, jitter: jitter as never });
+      } catch (e) {
+        error = e;
+      }
+      expect(error).toBeInstanceOf(DeveloperError);
+      const developer = error as DeveloperError;
+      expect(developer.code).toBe('leyyo.util.retry.invalid-options');
+      expect(developer.params['option']).toBe('jitter');
+      expect(developer.params['hint']).toBeTypeOf('string');
+      expect(developer.params['fix']).toBeTypeOf('string');
+    }
+  });
 });
 
 describe('[1.2] delayOf', () => {
   it('[1.2.1] doubles delayMs up to maxDelayMs', () => {
-    const options = { times: 10, delayMs: 100, maxDelayMs: 500 };
+    const options = { times: 10, delayMs: 100, maxDelayMs: 500, jitter: 'none' } as const;
     expect([1, 2, 3, 4, 5].map((a) => retryTool.delayOf(options, a))).toEqual([
       100, 200, 400, 500, 500,
     ]);
   });
 
   it('[1.2.2] 100 ms and 30 s by default; isBackoff false keeps the delay', () => {
-    expect(retryTool.delayOf({ times: 1 }, 1)).toBe(retryTool.defaultDelayMs);
-    expect(retryTool.delayOf({ times: 20 }, 20)).toBe(retryTool.defaultMaxDelayMs);
-    expect(retryTool.delayOf({ times: 3, delayMs: 50, isBackoff: false }, 3)).toBe(50);
+    expect(retryTool.delayOf({ times: 1, jitter: 'none' }, 1)).toBe(retryTool.defaultDelayMs);
+    expect(retryTool.delayOf({ times: 20, jitter: 'none' }, 20)).toBe(retryTool.defaultMaxDelayMs);
+    expect(retryTool.delayOf({ times: 3, delayMs: 50, isBackoff: false, jitter: 'none' }, 3)).toBe(
+      50,
+    );
+  });
+
+  it('[1.2.3] full jitter by default: random(0, delay) of the capped delay', () => {
+    const options = { times: 10, delayMs: 100, maxDelayMs: 500 };
+    expect(retryTool.delayOf(options, 3, () => 0.5)).toBe(200);
+    expect(retryTool.delayOf(options, 5, () => 0.5)).toBe(250);
+    expect(retryTool.delayOf({ ...options, jitter: 'full' }, 1, () => 0)).toBe(0);
+    expect(retryTool.delayOf({ ...options, jitter: 'full' }, 1, () => 0.999)).toBe(100);
+  });
+
+  it('[1.2.4] none keeps the delay whatever random says', () => {
+    const options = { times: 10, delayMs: 100, jitter: 'none' } as const;
+    expect(retryTool.delayOf(options, 2, () => 0)).toBe(200);
+    expect(retryTool.delayOf(options, 2, () => 0.9)).toBe(200);
+  });
+
+  it('[1.2.5] a share spreads the delay by ± that share of it', () => {
+    const options = { times: 10, delayMs: 1_000, maxDelayMs: 1_000, jitter: 0.2 };
+    expect(retryTool.delayOf(options, 1, () => 0)).toBe(800);
+    expect(retryTool.delayOf(options, 1, () => 0.5)).toBe(1_000);
+    expect(retryTool.delayOf(options, 4, () => 0.75)).toBe(1_100);
+    expect(retryTool.delayOf({ ...options, jitter: 0 }, 1, () => 0)).toBe(1_000);
+    expect(retryTool.delayOf({ ...options, jitter: 1 }, 1, () => 0)).toBe(0);
   });
 });
 
@@ -134,6 +181,7 @@ describe('[1.5] run', () => {
     const result = retryTool.run(work, {
       times: 3,
       delayMs: 100,
+      jitter: 'none',
       onRetry: (a) => heard.push(a),
     });
     await vi.advanceTimersByTimeAsync(99);
@@ -215,6 +263,65 @@ describe('[1.5] run', () => {
   it('[1.5.6] invalid options are refused before the first try', async () => {
     const { attempts, work } = flaky(0);
     await expect(retryTool.run(work, { times: -1 })).rejects.toMatchObject({
+      code: 'leyyo.util.retry.invalid-options',
+    });
+    expect(attempts).toEqual([]);
+  });
+
+  it('[1.5.7] the waits of run are jittered with the given random (full by default, a share)', async () => {
+    const full = flaky(2);
+    const heard: RetryAttempt[] = [];
+    const result = retryTool.run(full.work, {
+      times: 3,
+      delayMs: 100,
+      random: () => 0.25,
+      onRetry: (a) => heard.push(a),
+    });
+    await vi.advanceTimersByTimeAsync(24);
+    expect(full.attempts).toEqual([1]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(full.attempts).toEqual([1, 2]);
+    await vi.advanceTimersByTimeAsync(50);
+    await expect(result).resolves.toBe('ok');
+    expect(heard.map((h) => h.delayMs)).toEqual([25, 50]);
+
+    const share = flaky(1);
+    const shared: RetryAttempt[] = [];
+    const second = retryTool.run(share.work, {
+      times: 1,
+      delayMs: 1_000,
+      jitter: 0.2,
+      random: () => 1 - Number.EPSILON,
+      onRetry: (a) => shared.push(a),
+    });
+    await vi.advanceTimersByTimeAsync(1_199);
+    expect(share.attempts).toEqual([1]);
+    await vi.advanceTimersByTimeAsync(1);
+    await expect(second).resolves.toBe('ok');
+    expect(shared.map((h) => h.delayMs)).toEqual([1_200]);
+  });
+
+  it('[1.5.8] a wait the server asks for is never jittered', async () => {
+    const asked = flaky(1, () => new FlakyError(3_000));
+    const heard: RetryAttempt[] = [];
+    const result = retryTool.run(asked.work, {
+      times: 1,
+      delayMs: 10,
+      jitter: 'full',
+      random: () => 0,
+      waitOf: (e) => (e instanceof FlakyError ? e.value : undefined),
+      onRetry: (a) => heard.push(a),
+    });
+    await vi.advanceTimersByTimeAsync(2_999);
+    expect(asked.attempts).toEqual([1]);
+    await vi.advanceTimersByTimeAsync(1);
+    await expect(result).resolves.toBe('ok');
+    expect(heard.map((h) => h.delayMs)).toEqual([3_000]);
+  });
+
+  it('[1.5.9] an invalid jitter is refused before the first try', async () => {
+    const { attempts, work } = flaky(0);
+    await expect(retryTool.run(work, { times: 1, jitter: 2 })).rejects.toMatchObject({
       code: 'leyyo.util.retry.invalid-options',
     });
     expect(attempts).toEqual([]);
