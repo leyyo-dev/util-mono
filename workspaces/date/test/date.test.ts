@@ -1,18 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DeveloperError } from '@leyyo/core';
+import { testTool } from '@leyyo/core/testing';
 import { dateTool, DatePartItems, TimeUnitItems } from '@leyyo/util-date';
 
 const at = (iso: string): Date => new Date(iso);
-
-/** The key of the developer error `fn` throws. */
-const keyOf = (fn: () => unknown): string | undefined => {
-  try {
-    fn();
-  } catch (e) {
-    return e instanceof DeveloperError ? e.code : 'not-a-developer-error';
-  }
-  return undefined;
-};
 
 describe('[1.1] add and subtract', () => {
   it('[1.1.1] every unit, in UTC', () => {
@@ -115,23 +105,29 @@ describe('[1.4] relative times', () => {
 
 describe('[1.5] developer errors', () => {
   it('[1.5.1] dates that cannot be read', () => {
-    expect(keyOf(() => dateTool.add('not a date', 1, 'day'))).toBe('leyyo.util.date.invalid-date');
-    expect(keyOf(() => dateTool.part(null as unknown as Date, 'day'))).toBe(
+    expect(testTool.codeOf(() => dateTool.add('not a date', 1, 'day'))).toBe(
+      'leyyo.util.date.invalid-date',
+    );
+    expect(testTool.codeOf(() => dateTool.part(null as unknown as Date, 'day'))).toBe(
       'leyyo.util.date.invalid-date',
     );
   });
 
   it('[1.5.2] amounts, units and parts', () => {
-    expect(keyOf(() => dateTool.add(0, 1.5, 'day'))).toBe('leyyo.util.date.invalid-amount');
-    expect(keyOf(() => dateTool.add(0, 1, 'decade' as 'year'))).toBe(
+    expect(testTool.codeOf(() => dateTool.add(0, 1.5, 'day'))).toBe(
+      'leyyo.util.date.invalid-amount',
+    );
+    expect(testTool.codeOf(() => dateTool.add(0, 1, 'decade' as 'year'))).toBe(
       'leyyo.util.date.invalid-unit',
     );
-    expect(keyOf(() => dateTool.part(0, 'era' as 'year'))).toBe('leyyo.util.date.invalid-part');
+    expect(testTool.codeOf(() => dateTool.part(0, 'era' as 'year'))).toBe(
+      'leyyo.util.date.invalid-part',
+    );
     expect(TimeUnitItems).toHaveLength(9);
   });
 
   it('[1.5.3] a move past the range of a Date', () => {
-    expect(keyOf(() => dateTool.add('2026-01-01T00:00:00Z', 300_000, 'year'))).toBe(
+    expect(testTool.codeOf(() => dateTool.add('2026-01-01T00:00:00Z', 300_000, 'year'))).toBe(
       'leyyo.util.date.out-of-range',
     );
   });

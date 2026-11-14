@@ -7,6 +7,7 @@ import {
   NotFoundError,
   ServiceUnavailableError,
 } from '@leyyo/core';
+import { testTool } from '@leyyo/core/testing';
 import { enveloper } from '@leyyo/util-enveloper';
 
 const DEFAULTS = enveloper.options;
@@ -111,12 +112,7 @@ describe('[1.4] propagate', () => {
   });
 
   it('[1.4.2] other errors are cast to a BaseError, or mapped by onOther', () => {
-    let thrown: unknown;
-    try {
-      enveloper.propagate(nativeFail);
-    } catch (e) {
-      thrown = e;
-    }
+    const thrown = testTool.errorOf(() => enveloper.propagate(nativeFail));
     expect(thrown).toBeInstanceOf(BaseError);
     expect((thrown as BaseError).stack).toContain('third party');
     expect(() => {
@@ -177,12 +173,7 @@ describe('[1.6] settings', () => {
 
   it('[1.6.2] a callback that is not a function is a developer error', () => {
     const notFunction = 'x' as unknown as () => number;
-    let thrown: unknown;
-    try {
-      enveloper.swallow(notFunction);
-    } catch (e) {
-      thrown = e;
-    }
+    const thrown = testTool.errorOf(() => enveloper.swallow(notFunction));
     expect((thrown as DeveloperError).code).toBe('leyyo.util.enveloper.not-function');
     expect((thrown as DeveloperError).params).toMatchObject({
       method: 'swallow',
@@ -202,14 +193,9 @@ describe('[1.7] callbacks that return a promise', () => {
     expect(await enveloper.swallow(rejecting, { fallback: Promise.resolve(3) })).toBe(3);
     expect(await enveloper.handle(rejecting, () => Promise.resolve(4))).toBe(4);
     enveloper.ignore(rejecting);
-    await new Promise((resolve) => setImmediate(resolve));
+    await testTool.flush();
     expect(lines.map((l) => l.fields?.['method'])).toEqual(['swallow', 'handle', 'swallow']);
-    let thrown: unknown;
-    try {
-      enveloper.either(rejecting);
-    } catch (e) {
-      thrown = e;
-    }
+    const thrown = testTool.errorOf(() => enveloper.either(rejecting));
     expect((thrown as DeveloperError).code).toBe('leyyo.util.enveloper.async-callback');
   });
 });

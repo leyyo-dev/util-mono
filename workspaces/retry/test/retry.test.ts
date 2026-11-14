@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DeveloperError } from '@leyyo/core';
+import { testTool } from '@leyyo/core/testing';
 import { retryTool, type RetryAttempt } from '@leyyo/util-retry';
 
 /** An error of a test that a work fails with. */
@@ -18,14 +19,6 @@ function flaky(failures: number, error: (attempt: number) => FlakyError = () => 
     return attempts.length > failures ? Promise.resolve('ok') : Promise.reject(error(attempt));
   };
   return { attempts, work };
-}
-
-/** The error a promise is rejected with. */
-function caught(promise: Promise<unknown>): Promise<unknown> {
-  return promise.then(
-    () => undefined,
-    (e: unknown) => e,
-  );
 }
 
 beforeEach(() => {
@@ -47,14 +40,10 @@ describe('[1.1] check', () => {
   });
 
   it('[1.1.2] a negative number, a fraction or a missing times is refused with its option', () => {
-    const of = (options: object): unknown => {
-      try {
+    const of = (options: object): unknown =>
+      testTool.errorOf(() => {
         retryTool.check(options as never);
-        return undefined;
-      } catch (e) {
-        return e;
-      }
-    };
+      });
     for (const [options, option] of [
       [{ times: -1 }, 'times'],
       [{ times: 1.5 }, 'times'],
@@ -78,12 +67,9 @@ describe('[1.1] check', () => {
       }).not.toThrow();
     }
     for (const jitter of ['half', -0.1, 1.5, Number.NaN, Infinity]) {
-      let error: unknown;
-      try {
+      const error = testTool.errorOf(() => {
         retryTool.check({ times: 1, jitter: jitter as never });
-      } catch (e) {
-        error = e;
-      }
+      });
       expect(error).toBeInstanceOf(DeveloperError);
       const developer = error as DeveloperError;
       expect(developer.code).toBe('leyyo.util.retry.invalid-options');
@@ -206,7 +192,7 @@ describe('[1.5] run', () => {
 
   it('[1.5.2] throws the last error after times tries again; 0 runs once', async () => {
     const { attempts, work } = flaky(10, (attempt) => new FlakyError(attempt));
-    const error = caught(retryTool.run(work, { times: 2, delayMs: 10 }));
+    const error = testTool.rejectionOf(retryTool.run(work, { times: 2, delayMs: 10 }));
     await vi.runAllTimersAsync();
     expect(((await error) as FlakyError).value).toBe(3);
     expect(attempts).toEqual([1, 2, 3]);
@@ -245,7 +231,7 @@ describe('[1.5] run', () => {
     const controller = new AbortController();
     const first = flaky(5);
     const canceled = new FlakyError(-1);
-    const error = caught(
+    const error = testTool.rejectionOf(
       retryTool.run(first.work, {
         times: 5,
         delayMs: 1_000,
@@ -262,7 +248,7 @@ describe('[1.5] run', () => {
     // try throws its reason without a try, [1.5.11].)
     const again = new AbortController();
     const second = flaky(5);
-    const last = caught(
+    const last = testTool.rejectionOf(
       retryTool.run(second.work, { times: 5, delayMs: 1_000, signal: again.signal }),
     );
     await vi.advanceTimersByTimeAsync(10);

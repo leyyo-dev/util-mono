@@ -1,29 +1,10 @@
 import { inspect } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import { DeveloperError } from '@leyyo/core';
+import { testTool } from '@leyyo/core/testing';
 import { cloak, CloakKindItems, type CloakCodec } from '@leyyo/util-cloak';
 
 const IDS = [0, 99, 567, 1209, 45678];
-
-/** The developer error `fn` throws. */
-const errorOf = (fn: () => unknown): DeveloperError | undefined => {
-  try {
-    fn();
-  } catch (e) {
-    return e instanceof DeveloperError ? e : undefined;
-  }
-  return undefined;
-};
-
-/** The key of the developer error `fn` throws. */
-const keyOf = (fn: () => unknown): string | undefined => {
-  try {
-    fn();
-  } catch (e) {
-    return e instanceof DeveloperError ? e.code : 'not-a-developer-error';
-  }
-  return undefined;
-};
 
 const encodeAll = (codec: CloakCodec): string[] => IDS.map((id) => codec.encode(id));
 
@@ -162,14 +143,14 @@ describe('[1.4] bigint ids', () => {
     const uuid = cloak.uuid(cloak.random('uuid'));
     const max = 2n ** 128n - 1n;
     expect(uuid.decodeBigint(uuid.encode(max))).toBe(max);
-    expect(keyOf(() => uuid.encode(2n ** 128n))).toBe('leyyo.util.cloak.invalid-id');
+    expect(testTool.codeOf(() => uuid.encode(2n ** 128n))).toBe('leyyo.util.cloak.invalid-id');
   });
 
   it('[1.4.3] encode refuses an id whose masked form decode would refuse', () => {
     const codec = cloak.integer(cloak.random('integer'));
     const max = 10n ** 64n - 1n;
     expect(codec.decodeBigint(codec.encode(max))).toBe(max);
-    expect(keyOf(() => codec.encode(10n ** 64n))).toBe('leyyo.util.cloak.invalid-id');
+    expect(testTool.codeOf(() => codec.encode(10n ** 64n))).toBe('leyyo.util.cloak.invalid-id');
   });
 });
 
@@ -177,31 +158,39 @@ describe('[1.5] developer errors', () => {
   it('[1.5.1] ids that are not non-negative integers', () => {
     const codec = cloak.integer('2135964870');
     for (const id of [-1, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1, -1n]) {
-      expect(keyOf(() => codec.encode(id))).toBe('leyyo.util.cloak.invalid-id');
+      expect(testTool.codeOf(() => codec.encode(id))).toBe('leyyo.util.cloak.invalid-id');
     }
   });
 
   it('[1.5.2] patterns of a wrong type, length or characters', () => {
-    expect(keyOf(() => cloak.integer(7 as unknown as string))).toBe(
+    expect(testTool.codeOf(() => cloak.integer(7 as unknown as string))).toBe(
       'leyyo.util.cloak.invalid-pattern',
     );
-    expect(keyOf(() => cloak.integer('213596487'))).toBe('leyyo.util.cloak.pattern-length');
-    expect(keyOf(() => cloak.integer('2135964877'))).toBe('leyyo.util.cloak.duplicate-chars');
-    expect(keyOf(() => cloak.integer('213596487a'))).toBe('leyyo.util.cloak.unknown-chars');
-    expect(keyOf(() => cloak.uuid('1f389dc46705a2eg'))).toBe('leyyo.util.cloak.unknown-chars');
-    expect(keyOf(() => cloak.custom('a'))).toBe('leyyo.util.cloak.pattern-length');
-    expect(keyOf(() => cloak.custom('ab-'))).toBe('leyyo.util.cloak.unknown-chars');
+    expect(testTool.codeOf(() => cloak.integer('213596487'))).toBe(
+      'leyyo.util.cloak.pattern-length',
+    );
+    expect(testTool.codeOf(() => cloak.integer('2135964877'))).toBe(
+      'leyyo.util.cloak.duplicate-chars',
+    );
+    expect(testTool.codeOf(() => cloak.integer('213596487a'))).toBe(
+      'leyyo.util.cloak.unknown-chars',
+    );
+    expect(testTool.codeOf(() => cloak.uuid('1f389dc46705a2eg'))).toBe(
+      'leyyo.util.cloak.unknown-chars',
+    );
+    expect(testTool.codeOf(() => cloak.custom('a'))).toBe('leyyo.util.cloak.pattern-length');
+    expect(testTool.codeOf(() => cloak.custom('ab-'))).toBe('leyyo.util.cloak.unknown-chars');
   });
 
   it('[1.5.3] the pattern never goes into params', () => {
-    const error = errorOf(() => cloak.integer('2135964877'));
+    const error = testTool.errorOf(() => cloak.integer('2135964877'));
     expect(error).toBeInstanceOf(DeveloperError);
-    expect(JSON.stringify(error?.params)).not.toContain('213596487');
+    expect(JSON.stringify((error as DeveloperError).params)).not.toContain('213596487');
   });
 
   it('[1.5.4] minimum lengths out of range', () => {
     for (const minLength of [0, 33, 1.5]) {
-      expect(keyOf(() => cloak.hex('8cb01fea364d9752', { minLength }))).toBe(
+      expect(testTool.codeOf(() => cloak.hex('8cb01fea364d9752', { minLength }))).toBe(
         'leyyo.util.cloak.invalid-min-length',
       );
     }
@@ -217,8 +206,12 @@ describe('[1.6] random alphabets', () => {
   });
 
   it('[1.6.2] a custom length out of range and an unknown kind', () => {
-    expect(keyOf(() => cloak.random('custom', 1))).toBe('leyyo.util.cloak.custom-length');
-    expect(keyOf(() => cloak.random('custom', 63))).toBe('leyyo.util.cloak.custom-length');
-    expect(keyOf(() => cloak.random('octal' as 'hex'))).toBe('leyyo.util.cloak.invalid-kind');
+    expect(testTool.codeOf(() => cloak.random('custom', 1))).toBe('leyyo.util.cloak.custom-length');
+    expect(testTool.codeOf(() => cloak.random('custom', 63))).toBe(
+      'leyyo.util.cloak.custom-length',
+    );
+    expect(testTool.codeOf(() => cloak.random('octal' as 'hex'))).toBe(
+      'leyyo.util.cloak.invalid-kind',
+    );
   });
 });

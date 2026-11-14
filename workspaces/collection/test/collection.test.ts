@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DeveloperError } from '@leyyo/core';
+import { testTool } from '@leyyo/core/testing';
 import { collection, ItemKey, ItemOrder } from '@leyyo/util-collection';
 
 @ItemKey('id')
@@ -128,23 +128,15 @@ describe('[1.3] objects', () => {
 
 describe('[1.4] developer errors', () => {
   it('[1.4.1] a key or an order that is neither a property name nor a function', () => {
-    const errorOf = (fn: () => unknown): string | undefined => {
-      try {
-        fn();
-      } catch (e) {
-        return e instanceof DeveloperError ? e.code : 'other';
-      }
-      return undefined;
-    };
     expect(
-      errorOf(() => {
+      testTool.codeOf(() => {
         @ItemKey('')
         class Empty {}
         return Empty;
       }),
     ).toBe('leyyo.util.collection.invalid-item-key');
     expect(
-      errorOf(() => {
+      testTool.codeOf(() => {
         @ItemOrder(7 as unknown as string)
         class Wrong {}
         return Wrong;

@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-uuid",
-  "version": "4.1.18",
+  "version": "4.1.19",
   "description": "UUIDs of the Leyyo platform for Node.js: v4 and v7, validation and versions, on uuid",
   "keywords": [
     "leyyo",
@@ -57,7 +57,7 @@
     "@leyyo/core": "^4.1.220"
   },
   "devDependencies": {
-    "@leyyo/core": "^4.1.220"
+    "@leyyo/core": "^4.1.221"
   },
   "dependencies": {
     "uuid": "^14.0.3"

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { packageGuard, type DeveloperError } from '@leyyo/core';
+import { testTool } from '@leyyo/core/testing';
 import '@leyyo/util-enveloper';
 
 describe('[2.1] one copy per process', () => {
@@ -14,10 +15,7 @@ describe('[2.1] one copy per process', () => {
     vi.resetModules();
     packageGuard.$testReset('@leyyo/core');
     packageGuard.$testReset('@leyyo/util-either');
-    const error = await import('@leyyo/util-enveloper').then(
-      () => undefined,
-      (e: unknown) => e,
-    );
+    const error = await testTool.rejectionOf(import('@leyyo/util-enveloper'));
     expect((error as DeveloperError).code).toBe('leyyo.core.package.duplicate');
     expect((error as DeveloperError).params['packageName']).toBe('@leyyo/util-enveloper');
   });

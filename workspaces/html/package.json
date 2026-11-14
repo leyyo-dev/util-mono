@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-html",
-  "version": "4.1.18",
+  "version": "4.1.19",
   "description": "HTML of the Leyyo platform for Node.js: finding and stripping tags, on sanitize-html",
   "keywords": [
     "leyyo",
@@ -57,7 +57,7 @@
     "@leyyo/core": "^4.1.220"
   },
   "devDependencies": {
-    "@leyyo/core": "^4.1.220",
+    "@leyyo/core": "^4.1.221",
     "@types/sanitize-html": "^2.16.2"
   },
   "dependencies": {

@@ -48,13 +48,11 @@ standard TC39 decorators, `@leyyo/core` imported first.
 - Vitest; tests live in each package's `test/` folder as `*.test.ts`, with hierarchical ids
   (`[1.1.2] ...`).
 - Every package tests its guard in `test/guard.test.ts`.
+- Shared helpers come from `@leyyo/core/testing` (`testTool`: `errorOf`, `codeOf`, `rejectionOf`,
+  `flush`, ...); never copy them into a test file.
 - Test runs are quiet: console output shows only for failing tests, and test workers write
   nothing to stdout (`vitest.setup.ts`).
 
 ## Before committing
 
-`npm run check` must pass. Every commit raises the version, the same in every workspace:
-`leyyo commit "<message>"` raises the build number when needed (`leyyo bump minor` and the like for
-a bigger step). The pre-commit hook (`leyyo guard`) refuses a commit whose version is not greater
-than the one in `HEAD`. `leyyo publish` pushes, tests, builds and publishes to Verdaccio what is
-not there yet.
+`npm run check` must pass. Packages version on their own: every commit raises the version of each package it changes and leaves the others as they are. Stage the files (`git add`), then `leyyo commit "<message>"` raises the build number of the changed packages when needed (`leyyo bump minor -w <workspace>` and the like for a bigger step). The pre-commit hook (`leyyo guard`) refuses a commit that leaves a changed package at its version in `HEAD` or moves the version of a package that did not change. `leyyo publish` pushes, tests, builds and publishes to Verdaccio what is not there yet.
