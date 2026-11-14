@@ -24,8 +24,8 @@
 Small utilities of the Leyyo platform for Node.js: utility types, a value with one of two
 choices, a fluent builder, error envelopes, masked ids, collections, dates, UUIDs, HTML and
 retries.
-The core (`@leyyo/core`) lives in leyyo/common-mono and is installed from the registry. All
-workspaces share one version.
+The core (`@leyyo/core`) lives in leyyo/common-mono and is installed from the registry. Each
+workspace versions on its own.
 
 | Workspace  | Folder                  | Package                  | What it is                                                         |
 | ---------- | ----------------------- | ------------------------ | ------------------------------------------------------------------ |
