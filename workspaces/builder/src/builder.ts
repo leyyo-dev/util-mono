@@ -11,6 +11,17 @@ import type {
 
 type Values = Record<PropertyKey, unknown>;
 
+/**
+ * Keys that are never setters: `then` (awaiting a chain), `toJSON`, and the members of
+ * `Object.prototype` (`constructor`, `toString`, `valueOf`, `__proto__`...), which serialization,
+ * conversion and inspection read; a setter there would also replace the prototype.
+ */
+const NOT_SETTERS: ReadonlySet<string> = new Set([
+  'then',
+  'toJSON',
+  ...Object.getOwnPropertyNames(Object.prototype),
+]);
+
 class BuilderImpl implements Builder {
   /** Every chain this builder made, so `retrieve` can tell a chain from a value. */
   private readonly _chains = new WeakSet<object>();
@@ -56,9 +67,12 @@ class BuilderImpl implements Builder {
     };
     const chain = new Proxy(target, {
       get: (_target, key) => {
-        // Symbols (inspection, iteration) and `then` (awaiting a chain) are not setters.
-        if (typeof key === 'symbol' || key === 'then') {
+        // Symbols (inspection, iteration) are not setters.
+        if (typeof key === 'symbol') {
           return undefined;
+        }
+        if (NOT_SETTERS.has(key)) {
+          return key === 'then' ? undefined : Reflect.get<Values, string>(target, key);
         }
         if (Object.hasOwn(controls, key)) {
           return controls[key];
@@ -101,7 +115,13 @@ class BuilderImpl implements Builder {
     if (Array.isArray(first)) {
       const target: Values = {};
       for (const [key, value] of first as BuilderTuples<T>) {
-        target[key] = value;
+        // A data property, so a `__proto__` key never replaces the prototype.
+        Object.defineProperty(target, key, {
+          value,
+          writable: true,
+          enumerable: true,
+          configurable: true,
+        });
       }
       return target as T;
     }

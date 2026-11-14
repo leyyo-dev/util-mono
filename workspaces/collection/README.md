@@ -100,7 +100,8 @@ collection.isEqual(a, b, { compare: (x, y) => (isLegacy(x) ? x.id === y.id : und
 ## Order
 
 `sort(items)` orders instances of a class with `@ItemOrder` by it, and other values naturally:
-numbers and bigints first, then texts, dates, booleans and any other value, `undefined` last;
+numbers and bigints first, then texts, dates, booleans and any other value, then `NaN` and invalid
+dates, `undefined` last;
 values of one kind by their value. Texts go by code point (`B` before `a`) unless a collator is
 given: `collection.sort(names, { collator: new Intl.Collator('tr') })`. `@ItemOrder('name')`
 follows the collator too. Any other order is a compare function: `collection.sort(items, fn)`.

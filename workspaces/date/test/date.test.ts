@@ -129,4 +129,33 @@ describe('[1.5] developer errors', () => {
     expect(keyOf(() => dateTool.part(0, 'era' as 'year'))).toBe('leyyo.util.date.invalid-part');
     expect(TimeUnitItems).toHaveLength(9);
   });
+
+  it('[1.5.3] a move past the range of a Date', () => {
+    expect(keyOf(() => dateTool.add('2026-01-01T00:00:00Z', 300_000, 'year'))).toBe(
+      'leyyo.util.date.out-of-range',
+    );
+  });
+});
+
+describe('[1.6] time zone of the process', () => {
+  it('[1.6.1] ISO texts without an offset are UTC; every part is read in UTC', () => {
+    const zone = process.env['TZ'];
+    process.env['TZ'] = 'Asia/Kolkata';
+    try {
+      expect(dateTool.add('2026-01-31T10:20:30', 0, 'day').toISOString()).toBe(
+        '2026-01-31T10:20:30.000Z',
+      );
+      expect(dateTool.part('2026-01-31 10:20', 'hour')).toBe(10);
+      expect(dateTool.part('2026-01-31T10:20:30.400Z', 'second')).toBe(30);
+      expect(dateTool.part('2026-01-31T10:20:30.400Z', 'millisecond')).toBe(400);
+      // Local mean time of Kolkata was +5:53:28, so the local seconds differ there.
+      expect(dateTool.part('1850-01-01T00:00:00Z', 'second')).toBe(0);
+    } finally {
+      if (zone === undefined) {
+        delete process.env['TZ'];
+      } else {
+        process.env['TZ'] = zone;
+      }
+    }
+  });
 });

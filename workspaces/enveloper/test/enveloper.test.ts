@@ -194,3 +194,22 @@ describe('[1.6] settings', () => {
     }).toThrow(DeveloperError);
   });
 });
+
+describe('[1.7] callbacks that return a promise', () => {
+  it('[1.7.1] swallow, handle and ignore catch the rejection; either refuses the callback', async () => {
+    const lines = logger.$testCapture();
+    const rejecting = (): Promise<number> => Promise.reject(new ConflictError('taken'));
+    expect(await enveloper.swallow(rejecting, { fallback: Promise.resolve(3) })).toBe(3);
+    expect(await enveloper.handle(rejecting, () => Promise.resolve(4))).toBe(4);
+    enveloper.ignore(rejecting);
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(lines.map((l) => l.fields?.['method'])).toEqual(['swallow', 'handle', 'swallow']);
+    let thrown: unknown;
+    try {
+      enveloper.either(rejecting);
+    } catch (e) {
+      thrown = e;
+    }
+    expect((thrown as DeveloperError).code).toBe('leyyo.util.enveloper.async-callback');
+  });
+});

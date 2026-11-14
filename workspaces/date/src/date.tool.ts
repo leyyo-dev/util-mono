@@ -22,11 +22,9 @@ import {
   getHours,
   getISODay,
   getISOWeek,
-  getMilliseconds,
   getMinutes,
   getMonth,
   getQuarter,
-  getSeconds,
   getYear,
   startOfDay,
   startOfHour,
@@ -44,6 +42,9 @@ import type { DateInput, DateTool, RelativeTime } from './types.ts';
 
 /** Every date-fns call works in UTC. */
 const IN_UTC = { in: utc };
+
+/** An ISO 8601 date and time without an offset, which `new Date` would read as local time. */
+const ISO_WITHOUT_OFFSET = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)$/;
 
 type Shift = (date: Date, amount: number, options: typeof IN_UTC) => Date;
 type Edge = (date: Date, options: typeof IN_UTC) => Date;
@@ -96,8 +97,9 @@ const PART: Readonly<Record<DatePart, (date: Date) => number>> = {
   'day-of-year': (date) => getDayOfYear(date, IN_UTC),
   hour: (date) => getHours(date, IN_UTC),
   minute: (date) => getMinutes(date, IN_UTC),
-  second: (date) => getSeconds(date),
-  millisecond: (date) => getMilliseconds(date),
+  // date-fns reads seconds in local time (a zone of the past may shift them), so UTC here too.
+  second: (date) => date.getUTCSeconds(),
+  millisecond: (date) => date.getUTCMilliseconds(),
 };
 
 class DateToolImpl implements DateTool {
@@ -147,15 +149,28 @@ class DateToolImpl implements DateTool {
 
   /** `date` moved by `amount` units. */
   private _shift(date: DateInput, amount: number, unit: TimeUnit): Date {
-    return this._plain(ADD[this._checkUnit(unit)](this._read(date), amount, IN_UTC));
+    const shifted = this._plain(ADD[this._checkUnit(unit)](this._read(date), amount, IN_UTC));
+    if (Number.isNaN(shifted.getTime())) {
+      throw new DeveloperError('leyyo.util.date.out-of-range', {
+        amount,
+        unit,
+        hint: 'A Date holds times up to 100,000,000 days before or after 1970; the move went past them.',
+        fix: "Keep the amount small enough for the answer to stay a valid date, e.g. dateTool.add(date, 10, 'year'); check an amount from outside before passing it.",
+      });
+    }
+    return shifted;
   }
 
   /** `date` as a valid `Date`, or a developer error. */
   private _read(date: DateInput): Date {
+    // An ISO text without an offset is UTC, never the local time `new Date` would read.
+    const iso = typeof date === 'string' ? ISO_WITHOUT_OFFSET.exec(date.trim()) : null;
     const value =
-      date instanceof Date || typeof date === 'number' || typeof date === 'string'
-        ? new Date(date)
-        : undefined;
+      iso !== null
+        ? new Date(`${iso[1] ?? ''}T${iso[2] ?? ''}Z`)
+        : date instanceof Date || typeof date === 'number' || typeof date === 'string'
+          ? new Date(date)
+          : undefined;
     if (value === undefined || Number.isNaN(value.getTime())) {
       throw new DeveloperError('leyyo.util.date.invalid-date', {
         type: typeof date,

@@ -90,9 +90,10 @@ entity its own pattern, so the masked ids of two entities do not match.
 ## Encoding and decoding
 
 - `encode(id)` takes a non-negative integer, a `number` up to `Number.MAX_SAFE_INTEGER` or a
-  `bigint` of any size (a UUID holds ids below 2^128).
-- `decode(text)` answers the id as a `number`; `decodeBigint(text)` as a `bigint`, for ids of any
-  size.
+  `bigint` below `base^64`, so its masked form fits the 64 characters `decode` reads (a UUID
+  holds ids below 2^128); a larger id is a developer error.
+- `decode(text)` answers the id as a `number`; `decodeBigint(text)` as a `bigint`, for every id
+  `encode` takes.
 - Both answer `undefined` for a text this cloak did not write: an unknown character, another
   spelling of the same id (extra padding, misplaced hyphens, spaces), a text over 64 characters,
   or, for `decode`, an id above `Number.MAX_SAFE_INTEGER`. The text comes from outside, so answer

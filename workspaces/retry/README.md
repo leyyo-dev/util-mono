@@ -46,14 +46,14 @@ const answer = await retryTool.run((attempt) => callTheService(attempt), {
 });
 ```
 
-| Member                                | What it does                                                                                         |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `run(work, options)`                  | runs `work(attempt)` and again while it fails with a retryable error; throws the last error          |
-| `check(options)`                      | refuses `times`, `delayMs`, `maxDelayMs` that are not whole numbers of 0 or more, and a bad `jitter` |
-| `delayOf(options, n, random?)`        | the wait after try `n` failed: `delayMs`, doubled with `isBackoff`, at most `maxDelayMs`, jittered   |
-| `afterOf(value)`                      | the milliseconds of a `Retry-After`: whole seconds or a date; `undefined` when unreadable            |
-| `wait(ms, signal?)`                   | waits `ms`; an abort ends it early, without an error                                                 |
-| `defaultDelayMs`, `defaultMaxDelayMs` | 100 ms and 30 000 ms, used when the options give none                                                |
+| Member                                | What it does                                                                                          |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `run(work, options)`                  | runs `work(attempt)` and again while it fails with a retryable error; throws the last error           |
+| `check(options)`                      | refuses `times`, `delayMs`, `maxDelayMs` that are not whole numbers of 0 or more, and a bad `jitter`  |
+| `delayOf(options, n, random?)`        | the wait after try `n` failed: `delayMs`, doubled with `isBackoff`, at most `maxDelayMs`, jittered    |
+| `afterOf(value)`                      | the milliseconds of a `Retry-After`: seconds (`1.5` too) or an HTTP date; `undefined` when unreadable |
+| `wait(ms, signal?)`                   | waits `ms`; an abort ends it early, without an error                                                  |
+| `defaultDelayMs`, `defaultMaxDelayMs` | 100 ms and 30 000 ms, used when the options give none                                                 |
 
 ## Jitter
 

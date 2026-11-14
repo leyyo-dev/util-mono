@@ -62,6 +62,10 @@ if (result.isSecond) {
 `propagate` and `either` never log: the error is logged once, where it is handled. Ignored errors
 are never logged. `log: false` on a call turns logging off for that call.
 
+When the callback of `swallow`, `handle` or `ignore` returns a promise, its rejection is caught
+the same way (the answer is then a promise). `either` refuses such a callback with the developer
+error `leyyo.util.enveloper.async-callback`; use `eitherAsync`.
+
 ## Settings
 
 ```ts

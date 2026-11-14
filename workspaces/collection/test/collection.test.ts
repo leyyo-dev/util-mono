@@ -297,3 +297,22 @@ describe('[1.7] text order', () => {
     ).toEqual(['a', 'ä', 'b']);
   });
 });
+
+describe('[1.8] NaN', () => {
+  it('[1.8.1] NaN and invalid dates go after the other values, before undefined, wherever they start', () => {
+    const invalid = new Date(Number.NaN);
+    const day = new Date(0);
+    const expected = [1, 2, 3, day, Number.NaN, invalid, undefined];
+    for (const items of [
+      [Number.NaN, 3, undefined, 1, invalid, 2, day],
+      [3, 1, Number.NaN, 2, day, undefined, invalid],
+      [invalid, 2, 3, Number.NaN, 1, day, undefined],
+    ]) {
+      const sorted = collection.sort(items);
+      expect(sorted.slice(0, 4)).toEqual(expected.slice(0, 4));
+      expect(Number.isNaN(sorted[4]) || sorted[4] === invalid).toBe(true);
+      expect(Number.isNaN(sorted[5]) || sorted[5] === invalid).toBe(true);
+      expect(sorted[6]).toBeUndefined();
+    }
+  });
+});

@@ -48,7 +48,8 @@ export interface RetryRunOptions extends RetryOptions {
   readonly isRetryable?: (e: unknown) => boolean;
   /**
    * The wait the server asked for with an error, in milliseconds (an HTTP `Retry-After`, read
-   * with `retryTool.afterOf`); `undefined` to wait as the options say.
+   * with `retryTool.afterOf`); `undefined` to wait as the options say. A value that is no number
+   * of 0 or more (`NaN`, negative) is ignored like `undefined`.
    */
   readonly waitOf?: (e: unknown) => number | undefined;
   /** Ends a wait early; the tries stop and `aborted` decides what is thrown. */
@@ -87,8 +88,10 @@ export interface RetryTool {
    */
   delayOf(options: RetryOptions, attempt: number, random?: () => number): number;
   /**
-   * The milliseconds of a `Retry-After` value (HTTP and the protocols that copy it): whole
-   * seconds, or a date (0 when it has passed); `undefined` when there is none or it is unreadable.
+   * The milliseconds of a `Retry-After` value (HTTP and the protocols that copy it): seconds
+   * (`120`; a fraction such as `1.5` is read too), or an HTTP date (0 when it has passed);
+   * `undefined` when there is none or it is unreadable (a negative number, a number that is no
+   * date).
    */
   afterOf(value: string | undefined): number | undefined;
   /** Waits `ms`; a signal that aborts ends the wait early, without an error. */

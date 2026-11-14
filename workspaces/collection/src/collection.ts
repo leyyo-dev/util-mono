@@ -149,10 +149,19 @@ class CollectionImpl implements Collection {
     return new ItemLookup((a, b) => this._natural(a, b, collator));
   }
 
-  /** The natural order: numbers and bigints, then texts, dates and booleans; `undefined` last. */
+  /**
+   * The natural order: numbers and bigints, then texts, dates and booleans; `NaN` and invalid
+   * dates after them, `undefined` last.
+   */
   private _natural(first: unknown, second: unknown, collator?: Intl.Collator): number {
     if (first === undefined || second === undefined) {
       return first === second ? 0 : first === undefined ? 1 : -1;
+    }
+    // NaN compares as neither smaller nor larger, which would break the order: it goes last.
+    const isFirstNaN = this._isNaN(first);
+    const isSecondNaN = this._isNaN(second);
+    if (isFirstNaN || isSecondNaN) {
+      return isFirstNaN === isSecondNaN ? 0 : isFirstNaN ? 1 : -1;
     }
     const firstRank = this._rankOf(first);
     const secondRank = this._rankOf(second);
@@ -177,6 +186,11 @@ class CollectionImpl implements Collection {
       return a < b ? -1 : a > b ? 1 : 0;
     }
     return 0;
+  }
+
+  /** Whether a value is `NaN` or an invalid date. */
+  private _isNaN(value: unknown): boolean {
+    return Number.isNaN(value instanceof Date ? value.getTime() : value);
   }
 
   private _rankOf(value: unknown): number {

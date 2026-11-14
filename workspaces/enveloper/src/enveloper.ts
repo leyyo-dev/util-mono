@@ -33,7 +33,15 @@ class EnveloperImpl implements Enveloper {
   swallow<T>(callback: () => T, options: EnvelopeOptions<T> = {}): T | undefined {
     this._checkFunction('swallow', 'callback', callback);
     try {
-      return callback();
+      const answer = callback();
+      if (this._isPromise(answer)) {
+        // A callback that returns a promise is swallowed when the promise rejects too.
+        return answer.then(undefined, (e: unknown) => {
+          this._log('swallow', e, options.log);
+          return options.fallback;
+        }) as T;
+      }
+      return answer;
     } catch (e) {
       this._log('swallow', e, options.log);
       return options.fallback;
@@ -61,7 +69,15 @@ class EnveloperImpl implements Enveloper {
     this._checkFunction('handle', 'callback', callback);
     this._checkFunction('handle', 'onError', onError);
     try {
-      return callback();
+      const answer = callback();
+      if (this._isPromise(answer)) {
+        // A callback that returns a promise is handled when the promise rejects too.
+        return answer.then(undefined, (e: unknown) => {
+          this._log('handle', e, options.log);
+          return this.swallow(() => onError(e), options);
+        }) as T;
+      }
+      return answer;
     } catch (e) {
       this._log('handle', e, options.log);
       return this.swallow(() => onError(e), options);
@@ -140,11 +156,25 @@ class EnveloperImpl implements Enveloper {
 
   either<T>(callback: () => T): Either<T, BaseError> {
     this._checkFunction('either', 'callback', callback);
+    let answer: T;
     try {
-      return Either.first(callback());
+      answer = callback();
     } catch (e) {
       return Either.second(BaseError.cast(e));
     }
+    if (this._isPromise(answer)) {
+      // Its rejection is reported through the developer error, never left unhandled.
+      answer.then(undefined, () => undefined);
+      throw new DeveloperError(
+        'leyyo.util.enveloper.async-callback',
+        'either takes a callback that answers at once; use eitherAsync',
+        {
+          hint: 'either is synchronous, so it cannot put the rejection of a promise into the Either.',
+          fix: 'Use await enveloper.eitherAsync(callback) for a callback that returns a promise.',
+        },
+      );
+    }
+    return Either.first(answer);
   }
 
   async eitherAsync<T>(callback: () => Promise<T>): Promise<Either<T, BaseError>> {
@@ -187,6 +217,14 @@ class EnveloperImpl implements Enveloper {
         },
       );
     }
+  }
+
+  private _isPromise(value: unknown): value is PromiseLike<unknown> {
+    return (
+      (typeof value === 'object' || typeof value === 'function') &&
+      value !== null &&
+      typeof (value as { then?: unknown }).then === 'function'
+    );
   }
 
   private _isOf(error: unknown, classes: readonly AnyClass[]): boolean {

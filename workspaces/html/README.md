@@ -42,7 +42,8 @@ htmlTool.strip('<a href="https://leyyo.dev" onclick="x()">go</a>', {
 - `strip(text, options)` removes every tag except `allowedTags`, and every attribute except
   `allowedAttributes`; the content of `script`, `style` and similar tags goes too.
 - The answer of `strip` is still HTML: `&`, `<` and `>` of the text are escaped
-  (`Tom & Jerry` becomes `Tom &amp; Jerry`), so it can be shown in a page as it is.
+  (`Tom & Jerry` becomes `Tom &amp; Jerry`), so it can be shown as the content of an element as
+  it is. Quotes are not escaped: inside an attribute value, escape it for the attribute.
 
 ## Install
 

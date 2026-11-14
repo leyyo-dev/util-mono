@@ -50,7 +50,10 @@ export interface Enveloper {
   /** A new enveloper with the settings of this one, changed by `options`. */
   fork(options?: EnveloperOptions): Enveloper;
 
-  /** The callback's answer, or the fallback when it throws; the error is logged. */
+  /**
+   * The callback's answer, or the fallback when it throws; the error is logged. A callback that
+   * returns a promise gets a promise that answers the fallback when it rejects.
+   */
   swallow<T>(callback: () => T, options: EnvelopeOptionsWithFallback<T>): T;
   /** {@inheritDoc Enveloper.(swallow:1)} */
   swallow<T>(callback: () => T, options?: EnvelopeOptions<T>): T | undefined;
@@ -61,7 +64,7 @@ export interface Enveloper {
 
   /**
    * The callback's answer, or `onError`'s answer when it throws; the fallback when `onError`
-   * throws too. Errors are logged.
+   * throws too. Errors are logged. A promise the callback returns is handled when it rejects.
    */
   handle<T>(
     callback: () => T,
@@ -87,7 +90,10 @@ export interface Enveloper {
     options?: EnvelopeOptions<T>,
   ): Promise<T | undefined>;
 
-  /** Runs the callback and drops its answer and its error; the error is logged. */
+  /**
+   * Runs the callback and drops its answer and its error; the error is logged, also the rejection
+   * of a promise the callback returns.
+   */
   ignore(callback: () => unknown, options?: Pick<EnvelopeOptions<unknown>, 'log'>): void;
   /** {@inheritDoc Enveloper.ignore} */
   ignoreAsync(
@@ -117,6 +123,8 @@ export interface Enveloper {
   /**
    * The callback's answer as the first choice, or its error as the second, cast to a `BaseError`
    * of leyyo/core. Nothing is logged.
+   * @throws {DeveloperError} `leyyo.util.enveloper.async-callback` when the callback returns a
+   * promise; that is `eitherAsync`.
    */
   either<T>(callback: () => T): Either<T, BaseError>;
   /** {@inheritDoc Enveloper.either} */

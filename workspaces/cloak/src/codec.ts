@@ -33,6 +33,8 @@ export class CloakCodecImpl implements CloakCodec {
   private readonly _hasHyphens: boolean;
   /** For UUIDs: the id whose natural form is the nil UUID; it takes the natural form of `0`. */
   private readonly _nilId: bigint;
+  /** The first id this codec cannot write: one whose masked form `decode` would refuse. */
+  private readonly _limit: bigint;
 
   constructor(kind: CloakKind, alphabet: string, minLength: number, hasHyphens = false) {
     this.kind = kind;
@@ -42,12 +44,11 @@ export class CloakCodecImpl implements CloakCodec {
     this._positions = new Map(Array.from(alphabet).map((char, index) => [char, index]));
     this._isUuid = kind === 'uuid';
     this._hasHyphens = this._isUuid && hasHyphens;
+    this._limit = this._isUuid ? UUID_LIMIT : BigInt(this.base) ** BigInt(MAX_TEXT_LENGTH);
     this._nilId = this._isUuid ? (this._decodeRaw(NIL_UUID) ?? 0n) : 0n;
   }
 
-  /**
-   *
-   */
+  /** The masked form of `id`; see `CloakCodec.encode`. */
   encode(id: number | bigint): string {
     let value = this._check(id);
     if (this._isUuid) {
@@ -61,17 +62,13 @@ export class CloakCodecImpl implements CloakCodec {
     return this._format(this._encodeRaw(value));
   }
 
-  /**
-   *
-   */
+  /** The id of a masked id, or `undefined`; see `CloakCodec.decode`. */
   decode(text: string): number | undefined {
     const value = this.decodeBigint(text);
     return value === undefined || value > MAX_SAFE ? undefined : Number(value);
   }
 
-  /**
-   *
-   */
+  /** The id of a masked id as a `bigint`; see `CloakCodec.decodeBigint`. */
   decodeBigint(text: string): bigint | undefined {
     if (typeof text !== 'string' || text.length === 0 || text.length > MAX_TEXT_LENGTH) {
       return undefined;
@@ -93,9 +90,7 @@ export class CloakCodecImpl implements CloakCodec {
     return value !== undefined && this.encode(value) === text ? value : undefined;
   }
 
-  /**
-   *
-   */
+  /** The public fields only; see `CloakCodec.toJSON`. */
   toJSON(): CloakCodecInfo {
     return { kind: this.kind, base: this.base, minLength: this.minLength };
   }
@@ -113,13 +108,13 @@ export class CloakCodecImpl implements CloakCodec {
     } else if (Number.isSafeInteger(id)) {
       value = BigInt(id);
     }
-    if (value === undefined || value < 0n || (this._isUuid && value >= UUID_LIMIT)) {
+    if (value === undefined || value < 0n || value >= this._limit) {
       throw new DeveloperError('leyyo.util.cloak.invalid-id', {
         kind: this.kind,
         type: typeof id,
         hint: this._isUuid
           ? 'A uuid cloak writes non-negative integer ids below 2^128, given as a safe integer number or a bigint.'
-          : 'A cloak writes non-negative integer ids, given as a safe integer number or a bigint.',
+          : `A cloak writes non-negative integer ids below ${String(this.base)}^${String(MAX_TEXT_LENGTH)} (at most ${String(MAX_TEXT_LENGTH)} characters, what decode reads), given as a safe integer number or a bigint.`,
         fix: 'Pass the id as it is stored, e.g. codec.encode(order.id); an id above Number.MAX_SAFE_INTEGER goes in as a bigint: codec.encode(BigInt(row.id)).',
       });
     }

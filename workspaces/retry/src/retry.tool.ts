@@ -59,10 +59,11 @@ class RetryToolImpl implements RetryTool {
       return undefined;
     }
     const text = value.trim();
-    if (/^\d+$/.test(text)) {
-      return Number(text) * 1000;
+    if (/^\d+(\.\d+)?$/.test(text)) {
+      return Math.round(Number(text) * 1000);
     }
-    const at = Date.parse(text);
+    // An HTTP date names its day and month; numbers alone ('-1', '1.5.2') are no date.
+    const at = /[a-z]/i.test(text) ? Date.parse(text) : Number.NaN;
     return Number.isNaN(at) ? undefined : Math.max(0, at - Date.now());
   }
 
@@ -95,7 +96,10 @@ class RetryToolImpl implements RetryTool {
         ) {
           throw e;
         }
-        const asked = options.waitOf?.(e);
+        const given = options.waitOf?.(e);
+        // A wait that is no number of 0 or more is ignored: the options' delay applies.
+        const asked =
+          given !== undefined && Number.isFinite(given) && given >= 0 ? given : undefined;
         if (asked !== undefined && asked > maxDelayMs) {
           throw e;
         }

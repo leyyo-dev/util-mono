@@ -26,7 +26,8 @@ export interface CloakCodec {
   /**
    * The masked form of `id`, a non-negative integer.
    * @throws {DeveloperError} `leyyo.util.cloak.invalid-id` when `id` is negative, not an integer
-   * or a number above `Number.MAX_SAFE_INTEGER`.
+   * or a number above `Number.MAX_SAFE_INTEGER`, or too large: its masked form would be longer
+   * than the 64 characters `decode` reads (2^128 and above for a UUID).
    */
   encode(id: number | bigint): string;
   /**

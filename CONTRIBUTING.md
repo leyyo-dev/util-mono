@@ -28,11 +28,11 @@ standard TC39 decorators, `@leyyo/core` imported first.
 
 - `@leyyo/util-types` holds types only, for Node.js and front ends alike: no runtime code, no
   dependencies, no `packageGuard`, and its tsconfig loads neither Node.js nor DOM types.
-- Every package registers itself with `packageGuard` of `@leyyo/core` in its `index.ts`; a
-  package that defines decorators does it in its own `guard.ts`, imported first, so a second copy
-  fails before it defines them again.
+- Every package registers itself with `packageGuard` of `@leyyo/core` in its own `src/guard.ts`,
+  with `import.meta.url`, imported first by `index.ts`, so a second copy fails before any of its
+  code runs (ESM runs every import before the body of `index.ts`).
 - A package with literals ships their English texts in `src/assets/i18n/en.json`, under
-  `leyyo.util.<TypeName>` (the leyyo `txt` rule); its `test/texts.test.ts` checks that every value
+  the FQN it registers, `leyyo.util.{role}.<TypeName>` (the leyyo `txt` rule); its `test/texts.test.ts` checks that every value
   has one.
 - Mistakes of the caller are `DeveloperError`s with a key under the package:
   `leyyo.util.{role}.{mistake}`.

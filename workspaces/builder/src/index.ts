@@ -1,6 +1,4 @@
-import { packageGuard } from '@leyyo/core';
-
-packageGuard.register('@leyyo/util-builder');
+import './guard.ts';
 
 export { builder } from './builder.ts';
 export type {

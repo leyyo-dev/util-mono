@@ -150,6 +150,12 @@ describe('[1.3] afterOf', () => {
     expect(retryTool.afterOf(undefined)).toBeUndefined();
     expect(retryTool.afterOf('soon')).toBeUndefined();
   });
+  it('[1.3.4] fractions of seconds are read; negative numbers and numbers that are no date are not', () => {
+    expect(retryTool.afterOf('1.5')).toBe(1500);
+    expect(retryTool.afterOf('-1')).toBeUndefined();
+    expect(retryTool.afterOf('1.5.2')).toBeUndefined();
+    expect(retryTool.afterOf('2026')).toBe(2_026_000);
+  });
 });
 
 describe('[1.4] wait', () => {
@@ -325,5 +331,20 @@ describe('[1.5] run', () => {
       code: 'leyyo.util.retry.invalid-options',
     });
     expect(attempts).toEqual([]);
+  });
+
+  it('[1.5.10] a wait the server asks for that is NaN or negative is ignored: the delay applies', async () => {
+    const heard: { delayMs: number }[] = [];
+    const asked = flaky(2, (attempt) => new FlakyError(attempt === 1 ? Number.NaN : -5));
+    const result = retryTool.run(asked.work, {
+      times: 2,
+      delayMs: 10,
+      jitter: 'none',
+      waitOf: (e) => (e instanceof FlakyError ? e.value : undefined),
+      onRetry: (a) => heard.push(a),
+    });
+    await vi.advanceTimersByTimeAsync(30);
+    await expect(result).resolves.toBe('ok');
+    expect(heard.map((h) => h.delayMs)).toEqual([10, 20]);
   });
 });

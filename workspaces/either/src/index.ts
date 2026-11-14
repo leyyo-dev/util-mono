@@ -1,5 +1,3 @@
-import { packageGuard } from '@leyyo/core';
-
-packageGuard.register('@leyyo/util-either');
+import './guard.ts';
 
 export { Either, type EitherFold, type EitherStatus } from './either.ts';

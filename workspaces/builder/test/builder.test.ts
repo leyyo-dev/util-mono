@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DeveloperError } from '@leyyo/core';
-import { builder, type BuilderChain } from '@leyyo/util-builder';
+import { builder, type BuilderChain, type BuilderTuples } from '@leyyo/util-builder';
 
 interface Person {
   name: string;
@@ -106,6 +106,23 @@ describe('[1.2] controls', () => {
     const person = chain.$finalize();
     expect(Object.keys(person)).toEqual(['name']);
     expect(String(Object.getOwnPropertySymbols(chain).length)).toBe('0');
+  });
+
+  it('[1.2.4] toJSON, toString, valueOf, constructor and __proto__ are not setters', () => {
+    const chain = builder.build<Person>().name('a');
+    expect(Reflect.get(chain, 'toJSON')).toBeUndefined();
+    expect(JSON.stringify(chain)).toBe('{}');
+    expect(Object.prototype.toString.call(chain)).toBe('[object Object]');
+    for (const key of ['toString', 'valueOf', 'hasOwnProperty']) {
+      expect(Reflect.get(chain, key) === Reflect.get(Object.prototype, key), key).toBe(true);
+    }
+    expect((chain as unknown as { constructor: unknown }).constructor).toBe(Object);
+    const proto = (chain as unknown as { __proto__: unknown }).__proto__;
+    expect(proto).toBe(Object.prototype);
+    const tuples = [['__proto__', { isAdmin: true }]] as unknown as BuilderTuples<Person>;
+    const person = builder.build<Person>(tuples).$finalize();
+    expect(Object.getPrototypeOf(person)).toBe(Object.prototype);
+    expect((person as unknown as { isAdmin?: boolean }).isAdmin).toBeUndefined();
   });
 });
 

@@ -71,7 +71,7 @@ export interface Collection {
   /**
    * The items in order, by `compare`. Without it, instances of a class with `@ItemOrder` follow
    * it, and other values their natural order: numbers and bigints, then texts, dates, booleans and
-   * any other value, `undefined` last; values of one kind by their value, texts by code point or
+   * any other value, then `NaN` and invalid dates, `undefined` last; values of one kind by their value, texts by code point or
    * by `options.collator`.
    */
   sort<T>(items: readonly T[], compare?: ItemCompareFn<T>): T[];

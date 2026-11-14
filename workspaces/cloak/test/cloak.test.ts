@@ -164,6 +164,13 @@ describe('[1.4] bigint ids', () => {
     expect(uuid.decodeBigint(uuid.encode(max))).toBe(max);
     expect(keyOf(() => uuid.encode(2n ** 128n))).toBe('leyyo.util.cloak.invalid-id');
   });
+
+  it('[1.4.3] encode refuses an id whose masked form decode would refuse', () => {
+    const codec = cloak.integer(cloak.random('integer'));
+    const max = 10n ** 64n - 1n;
+    expect(codec.decodeBigint(codec.encode(max))).toBe(max);
+    expect(keyOf(() => codec.encode(10n ** 64n))).toBe('leyyo.util.cloak.invalid-id');
+  });
 });
 
 describe('[1.5] developer errors', () => {

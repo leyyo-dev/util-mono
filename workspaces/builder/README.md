@@ -82,8 +82,10 @@ The controls start with `$`, so they never clash with a property:
 | `$setItem(fn)`  | calls `fn(key, value)` after every setter                   |
 
 A finalized chain cannot be used again: any setter or control throws a `DeveloperError` with the
-key `leyyo.util.builder.finalized`. Symbols and `then` are not setters, so a chain is never taken
-for a promise.
+key `leyyo.util.builder.finalized`. Symbols, `then`, `toJSON` and the members of `Object.prototype`
+(`constructor`, `toString`, `valueOf`, `__proto__`...) are not setters, so a chain is never taken
+for a promise, `JSON.stringify` and `String` never call a setter, and no key replaces the
+prototype.
 
 ## Install
 

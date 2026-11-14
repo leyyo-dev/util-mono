@@ -25,6 +25,7 @@
 
 Date arithmetic in UTC, whatever the time zone of the process, on `date-fns`. Every answer is a
 new `Date`; inputs are `Date`s, milliseconds since the epoch or texts `new Date` reads (ISO 8601).
+An ISO text without an offset (`2026-01-31T10:00`) is read as UTC, not as local time.
 
 ```ts
 import { dateTool } from '@leyyo/util-date';

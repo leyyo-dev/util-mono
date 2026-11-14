@@ -1,6 +1,4 @@
-import { packageGuard } from '@leyyo/core';
-
-packageGuard.register('@leyyo/util-enveloper');
+import './guard.ts';
 
 export { enveloper } from './enveloper.ts';
 export type {

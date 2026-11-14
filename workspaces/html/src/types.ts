@@ -12,8 +12,9 @@ export interface HtmlTool {
   hasTags(text: string): boolean;
   /**
    * `text` without its tags; the content of `script`, `style` and similar tags goes too. The
-   * answer is still HTML: `&`, `<` and `>` of the text are escaped, so it can be shown in a page
-   * as it is.
+   * answer is still HTML: `&`, `<` and `>` of the text are escaped, so it can be shown as the
+   * content of an element as it is. Quotes stay as they are: the answer is not safe inside an
+   * attribute value; escape it for the attribute there.
    */
   strip(text: string, options?: HtmlStripOptions): string;
 }

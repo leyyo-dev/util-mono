@@ -1,5 +1,5 @@
 {
-  "leyyo.util.CloakKind": {
+  "leyyo.util.cloak.CloakKind": {
     "integer": "Digits",
     "hex": "Hex digits",
     "letter": "Letters",

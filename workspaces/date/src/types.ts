@@ -2,7 +2,10 @@ import type { DatePart } from './date-part.ts';
 import type { TimeEdge } from './time-edge.ts';
 import type { TimeUnit } from './time-unit.ts';
 
-/** A date: a `Date`, milliseconds since the epoch or a text `new Date` reads (ISO 8601). */
+/**
+ * A date: a `Date`, milliseconds since the epoch or a text `new Date` reads (ISO 8601). An ISO
+ * text without an offset (`2026-01-31T10:00`) is UTC.
+ */
 export type DateInput = Date | number | string;
 
 /** A time measured from a moment (now by default), e.g. "tomorrow at 00:00". */
@@ -22,6 +25,7 @@ export interface RelativeTime {
  * keep their day inside the month: Jan 31 plus a month is Feb 28 (or 29).
  * @throws {DeveloperError} `leyyo.util.date.invalid-date` for a date that cannot be read,
  * `leyyo.util.date.invalid-amount` for an amount that is not an integer,
+ * `leyyo.util.date.out-of-range` when the answer would be past the range of a `Date`,
  * `leyyo.util.date.invalid-unit` / `leyyo.util.date.invalid-part` for an unknown unit or part.
  */
 export interface DateTool {
