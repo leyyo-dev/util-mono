@@ -85,6 +85,8 @@ class RetryToolImpl implements RetryTool {
 
   async run<R>(work: (attempt: number) => Promise<R>, options: RetryRunOptions): Promise<R> {
     this.check(options);
+    // Aborted before the first try: there is no error of the work, so the abort's reason is it.
+    options.signal?.throwIfAborted();
     const maxDelayMs = options.maxDelayMs ?? this.defaultMaxDelayMs;
     for (let attempt = 1; ; attempt++) {
       try {

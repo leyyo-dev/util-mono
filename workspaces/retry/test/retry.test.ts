@@ -258,10 +258,15 @@ describe('[1.5] run', () => {
     expect(await error).toBe(canceled);
     expect(first.attempts).toEqual([1]);
 
+    // Aborted during a wait, without aborted: the last error. (A signal aborted before the first
+    // try throws its reason without a try, [1.5.11].)
+    const again = new AbortController();
     const second = flaky(5);
     const last = caught(
-      retryTool.run(second.work, { times: 5, delayMs: 1_000, signal: controller.signal }),
+      retryTool.run(second.work, { times: 5, delayMs: 1_000, signal: again.signal }),
     );
+    await vi.advanceTimersByTimeAsync(10);
+    again.abort();
     expect(await last).toBeInstanceOf(FlakyError);
     expect(second.attempts).toEqual([1]);
   });
@@ -346,5 +351,16 @@ describe('[1.5] run', () => {
     await vi.advanceTimersByTimeAsync(30);
     await expect(result).resolves.toBe('ok');
     expect(heard.map((h) => h.delayMs)).toEqual([10, 20]);
+  });
+
+  it('[1.5.11] a signal aborted before the first try throws its reason at once, without a try', async () => {
+    const controller = new AbortController();
+    const reason = new FlakyError(0);
+    controller.abort(reason);
+    const work = vi.fn(() => Promise.resolve('ok'));
+    await expect(
+      retryTool.run(work, { times: 3, signal: controller.signal, aborted: () => 'mapped' }),
+    ).rejects.toBe(reason);
+    expect(work).not.toHaveBeenCalled();
   });
 });

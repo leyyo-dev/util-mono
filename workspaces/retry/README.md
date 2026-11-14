@@ -40,7 +40,7 @@ const answer = await retryTool.run((attempt) => callTheService(attempt), {
   jitter: 'full', // the default; 'none' or a share such as 0.2
   isRetryable: (e) => e instanceof ServiceUnavailableError,
   waitOf: (e) => retryTool.afterOf(headersOf(e)['retry-after']), // the server's wait wins
-  signal, // an abort ends the wait
+  signal, // an abort ends the wait; one aborted before the first try throws signal.reason
   aborted: (e) => new CanceledError(), // what an abort throws; the last error by default
   onRetry: ({ attempt, error, delayMs }) => log.warn('tried again', { attempt, delayMs }),
 });

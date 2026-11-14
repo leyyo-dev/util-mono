@@ -52,7 +52,10 @@ export interface RetryRunOptions extends RetryOptions {
    * of 0 or more (`NaN`, negative) is ignored like `undefined`.
    */
   readonly waitOf?: (e: unknown) => number | undefined;
-  /** Ends a wait early; the tries stop and `aborted` decides what is thrown. */
+  /**
+   * Ends a wait early; the tries stop and `aborted` decides what is thrown. A signal already
+   * aborted before the first try throws its `reason` at once, without trying the work.
+   */
   readonly signal?: AbortSignal | undefined;
   /** Hears every failed try that is tried again, before its wait (logs, metrics). */
   readonly onRetry?: (attempt: RetryAttempt) => void;
