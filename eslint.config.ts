@@ -122,7 +122,7 @@ export default defineConfig(
       // The second argument is the message shown on failure.
       'vitest/valid-expect': ['error', { maxArgs: 2 }],
       // Type tests assert with expectTypeOf; `npm run x:type` checks them.
-      'vitest/expect-expect': ['error', { assertFunctionNames: ['expect', 'expectTypeOf'] }],
+      'vitest/expect-expect': ['error', { assertFunctionNames: ['assert', 'expectTypeOf'] }],
       'vitest/valid-title': [
         'error',
         {

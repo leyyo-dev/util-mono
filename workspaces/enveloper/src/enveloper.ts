@@ -123,6 +123,8 @@ class EnveloperImpl implements Enveloper {
       }
       const mapped = (options.onOther ?? this._options.onOther)(e);
       if (mapped instanceof Promise) {
+        // Its rejection is reported through the developer error, never left unhandled.
+        mapped.then(undefined, () => undefined);
         throw new DeveloperError(
           'leyyo.util.enveloper.async-on-other',
           'propagate takes an onOther that answers at once; use propagateAsync',

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, test } from 'vitest';
+import { strict as assert } from 'node:assert';
 import { getFqn } from '@leyyo/core';
 import { DatePartItems, TimeEdgeItems, TimeUnitItems } from '@leyyo/util-date';
 import en from '../src/assets/i18n/en.json' with { type: 'json' };
@@ -7,11 +8,11 @@ import en from '../src/assets/i18n/en.json' with { type: 'json' };
 const texts = en as Record<string, Record<string, string> | undefined>;
 
 describe('[3.1] en texts', () => {
-  it('[3.1.1] every literal value has a text', () => {
+  test('[3.1.1] every literal value has a text', () => {
     const check = (items: readonly string[]): void => {
       const fqn = getFqn(items) ?? '';
-      expect(fqn).not.toBe('');
-      expect(Object.keys(texts[fqn] ?? {}).sort(), fqn).toEqual([...items].sort());
+      assert.notEqual(fqn, '');
+      assert.deepEqual(Object.keys(texts[fqn] ?? {}).sort(), [...items].sort(), fqn);
     };
     check(TimeUnitItems);
     check(DatePartItems);
