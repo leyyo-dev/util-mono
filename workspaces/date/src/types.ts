@@ -5,6 +5,7 @@ import type { TimeUnit } from './time-unit.ts';
 /**
  * A date: a `Date`, milliseconds since the epoch or a text `new Date` reads (ISO 8601). An ISO
  * text without an offset (`2026-01-31T10:00`) is UTC.
+ * @see ISO 8601
  */
 export type DateInput = Date | number | string;
 

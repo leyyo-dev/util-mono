@@ -43,7 +43,10 @@ import type { DateInput, DateTool, RelativeTime } from './types.ts';
 /** Every date-fns call works in UTC. */
 const IN_UTC = { in: utc };
 
-/** An ISO 8601 date and time without an offset, which `new Date` would read as local time. */
+/**
+ * An ISO 8601 date and time without an offset, which `new Date` would read as local time.
+ * @see ISO 8601
+ */
 const ISO_WITHOUT_OFFSET = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)$/;
 
 type Shift = (date: Date, amount: number, options: typeof IN_UTC) => Date;
@@ -161,7 +164,10 @@ class DateToolImpl implements DateTool {
     return shifted;
   }
 
-  /** `date` as a valid `Date`, or a developer error. */
+  /**
+   * `date` as a valid `Date`, or a developer error.
+   * @see ISO 8601
+   */
   private _read(date: DateInput): Date {
     // An ISO text without an offset is UTC, never the local time `new Date` would read.
     const iso = typeof date === 'string' ? ISO_WITHOUT_OFFSET.exec(date.trim()) : null;

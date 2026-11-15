@@ -1,4 +1,7 @@
-/** Creates and reads UUIDs (RFC 9562). */
+/**
+ * Creates and reads UUIDs (RFC 9562).
+ * @see RFC 9562
+ */
 export interface UuidTool {
   /** The nil UUID, `00000000-0000-0000-0000-000000000000`. */
   readonly nil: string;
