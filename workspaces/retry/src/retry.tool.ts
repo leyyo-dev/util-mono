@@ -1,5 +1,11 @@
-import { DeveloperError } from '@leyyo/core';
+import { DeveloperError, logger } from '@leyyo/core';
 import type { RetryOptions, RetryRunOptions, RetryTool } from './types.ts';
+
+/** The longest delay of a Node.js timer; a longer one fires after 1 ms. */
+const MAX_TIMER_MS = 2_147_483_647;
+
+/** The callbacks of `run` that are guarded: one that throws never replaces the work's error. */
+type CallbackName = 'isRetryable' | 'waitOf' | 'onRetry';
 
 class RetryToolImpl implements RetryTool {
   readonly defaultDelayMs: number = 100;
@@ -42,8 +48,13 @@ class RetryToolImpl implements RetryTool {
 
   delayOf(options: RetryOptions, attempt: number, random: () => number = Math.random): number {
     const delayMs = options.delayMs ?? this.defaultDelayMs;
-    const factor = options.isBackoff === false ? 1 : 2 ** Math.max(0, attempt - 1);
-    const capped = Math.min(delayMs * factor, options.maxDelayMs ?? this.defaultMaxDelayMs);
+    // No factor for a zero delay: 0 * 2 ** 1024 (Infinity) would be NaN.
+    const factor = options.isBackoff === false || delayMs <= 0 ? 1 : 2 ** Math.max(0, attempt - 1);
+    const capped = Math.min(
+      delayMs * factor,
+      options.maxDelayMs ?? this.defaultMaxDelayMs,
+      MAX_TIMER_MS,
+    );
     const jitter = options.jitter ?? 'full';
     if (jitter === 'none') {
       return capped;
@@ -78,7 +89,7 @@ class RetryToolImpl implements RetryTool {
         signal?.removeEventListener('abort', done);
         resolve();
       };
-      const timer = setTimeout(done, ms);
+      const timer = setTimeout(done, Math.min(ms, MAX_TIMER_MS));
       signal?.addEventListener('abort', done, { once: true });
     });
   }
@@ -88,25 +99,43 @@ class RetryToolImpl implements RetryTool {
     // Aborted before the first try: there is no error of the work, so the abort's reason is it.
     options.signal?.throwIfAborted();
     const maxDelayMs = options.maxDelayMs ?? this.defaultMaxDelayMs;
+    const { isRetryable, waitOf, onRetry } = options;
     for (let attempt = 1; ; attempt++) {
       try {
         return await work(attempt);
       } catch (e) {
         if (
           attempt > options.times ||
-          (options.isRetryable !== undefined && !options.isRetryable(e))
+          (isRetryable !== undefined && !this._call('isRetryable', e, () => isRetryable(e), false))
         ) {
           throw e;
         }
-        const given = options.waitOf?.(e);
+        const given =
+          waitOf === undefined ? undefined : this._call('waitOf', e, () => waitOf(e), undefined);
         // A wait that is no number of 0 or more is ignored: the options' delay applies.
         const asked =
           given !== undefined && Number.isFinite(given) && given >= 0 ? given : undefined;
         if (asked !== undefined && asked > maxDelayMs) {
           throw e;
         }
-        const delayMs = asked ?? this.delayOf(options, attempt, options.random);
-        options.onRetry?.({ attempt, error: e, delayMs });
+        const delayMs = Math.min(
+          asked ?? this.delayOf(options, attempt, options.random),
+          MAX_TIMER_MS,
+        );
+        // Aborted during the work: no wait and no retry to report.
+        if (isAborted(options.signal)) {
+          throw options.aborted === undefined ? e : options.aborted(e);
+        }
+        if (onRetry !== undefined) {
+          this._call(
+            'onRetry',
+            e,
+            () => {
+              onRetry({ attempt, error: e, delayMs });
+            },
+            undefined,
+          );
+        }
         await this.wait(delayMs, options.signal);
         if (options.signal?.aborted === true) {
           throw options.aborted === undefined ? e : options.aborted(e);
@@ -114,6 +143,31 @@ class RetryToolImpl implements RetryTool {
       }
     }
   }
+
+  /**
+   * Calls a callback of `run`; one that throws is logged and gives `fallback`, so the work's
+   * own error is what the caller gets, never the callback's.
+   */
+  private _call<T>(name: CallbackName, error: unknown, call: () => T, fallback: T): T {
+    try {
+      return call();
+    } catch (e) {
+      logger
+        .named('leyyo.util.RetryTool')
+        .warn('a retry callback failed', e, { callback: name, workError: nameOf(error) });
+      return fallback;
+    }
+  }
+}
+
+/** Whether a signal aborted; read in a function, as it changes while `run` waits. */
+function isAborted(signal: AbortSignal | undefined): boolean {
+  return signal?.aborted === true;
+}
+
+/** The name of the work's error, for the log line of a failed callback. */
+function nameOf(error: unknown): string {
+  return error instanceof Error ? error.name : typeof error;
 }
 
 /** Tries a work again; see `RetryTool`. */

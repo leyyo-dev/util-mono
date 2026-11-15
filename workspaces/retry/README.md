@@ -81,6 +81,13 @@ longer than `maxDelayMs` ends the tries at once, so a caller never sleeps for mi
 `DeveloperError`s with the key `leyyo.util.retry.invalid-options`. An area checks its own limits
 (at most 10 times, which methods may retry) itself.
 
+The callbacks never replace the work's error: an `isRetryable` that throws counts as `false` (the
+work's error is thrown), a `waitOf` that throws as `undefined`, and an `onRetry` that throws is
+skipped; each is logged at `warn` (`leyyo.util.RetryTool`). A signal that aborted during a try
+ends the tries before `onRetry`, so no retry is reported that never happens. Every wait is capped
+at 2 147 483 647 ms (a longer Node.js timer would fire after 1 ms), and `delayMs: 0` stays 0 at any
+try.
+
 ## Install
 
 ```bash

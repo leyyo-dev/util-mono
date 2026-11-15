@@ -406,4 +406,54 @@ describe('[1.5] run', () => {
     );
     assert.equal(work.mock.calls.length, 0);
   });
+
+  test('[1.5.12] a callback that throws never replaces the error of the work', async () => {
+    const failing = (): never => {
+      throw new Error('callback');
+    };
+    const error = new FlakyError(0);
+    await assert.rejects(
+      retryTool.run(() => Promise.reject(error), { times: 2, isRetryable: failing }),
+      (e: unknown) => e === error,
+    );
+    const tries = vi.fn(() => Promise.reject(error));
+    const result = retryTool.run(tries, {
+      times: 2,
+      delayMs: 0,
+      waitOf: failing,
+      onRetry: failing,
+    });
+    const settled = assert.rejects(result, (e: unknown) => e === error);
+    await vi.advanceTimersByTimeAsync(10);
+    await settled;
+    assert.equal(tries.mock.calls.length, 3);
+  });
+
+  test('[1.5.13] delayMs 0 stays 0 at any try; a wait is capped at the longest timer', () => {
+    assert.equal(retryTool.delayOf({ times: 2000, delayMs: 0, jitter: 'none' }, 1500), 0);
+    assert.equal(
+      retryTool.delayOf(
+        { times: 1, delayMs: 3_000_000_000, maxDelayMs: 4_000_000_000, jitter: 'none' },
+        1,
+      ),
+      2_147_483_647,
+    );
+  });
+
+  test('[1.5.14] a signal aborted during a try ends the tries before onRetry', async () => {
+    const controller = new AbortController();
+    const onRetry = vi.fn();
+    const error = new FlakyError(0);
+    await assert.rejects(
+      retryTool.run(
+        () => {
+          controller.abort();
+          return Promise.reject(error);
+        },
+        { times: 3, signal: controller.signal, onRetry },
+      ),
+      (e: unknown) => e === error,
+    );
+    assert.equal(onRetry.mock.calls.length, 0);
+  });
 });

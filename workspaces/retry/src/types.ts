@@ -6,7 +6,10 @@
 export interface RetryOptions {
   /** Tries after the first one, a whole number of 0 or more; 0 runs the work once. */
   readonly times: number;
-  /** The wait before the first try again, whole milliseconds; 100 by default. */
+  /**
+   * The wait before the first try again, whole milliseconds; 100 by default. Every wait is capped
+   * at 2 147 483 647 ms, the longest delay of a Node.js timer.
+   */
   readonly delayMs?: number;
   /**
    * The longest wait, whole milliseconds: a doubled delay stops growing there, and a wait the
@@ -44,12 +47,16 @@ export interface RetryAttempt {
 
 /** The options of `retryTool.run`: the retry and what the area knows about its errors. */
 export interface RetryRunOptions extends RetryOptions {
-  /** Whether an error is worth another try; every error by default. */
+  /**
+   * Whether an error is worth another try; every error by default. One that throws is logged and
+   * counts as `false`: the work's error is thrown, never the callback's.
+   */
   readonly isRetryable?: (e: unknown) => boolean;
   /**
    * The wait the server asked for with an error, in milliseconds (an HTTP `Retry-After`, read
    * with `retryTool.afterOf`); `undefined` to wait as the options say. A value that is no number
-   * of 0 or more (`NaN`, negative) is ignored like `undefined`.
+   * of 0 or more (`NaN`, negative) is ignored like `undefined`, and so is a `waitOf` that throws
+   * (logged).
    */
   readonly waitOf?: (e: unknown) => number | undefined;
   /**
@@ -57,7 +64,10 @@ export interface RetryRunOptions extends RetryOptions {
    * aborted before the first try throws its `reason` at once, without trying the work.
    */
   readonly signal?: AbortSignal | undefined;
-  /** Hears every failed try that is tried again, before its wait (logs, metrics). */
+  /**
+   * Hears every failed try that is tried again, before its wait (logs, metrics); never called when
+   * the signal aborted during the try. One that throws is logged and the tries go on.
+   */
   readonly onRetry?: (attempt: RetryAttempt) => void;
   /**
    * The source of the jitter's randomness, a number from 0 (inclusive) to 1 (exclusive);
