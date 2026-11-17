@@ -1,0 +1,199 @@
+# Use cases
+
+The reasons behind features, written down when they were decided, so the examples, the tutorials
+and the getting-started guide (Phase 6 of leyyo/common-mono's `docs/todo.md`) can tell the story
+behind each API. One section per feature: the situation, what NestJS does, what Leyyo offers and
+what it brings.
+
+Most packages here wrap a well-known library (es-toolkit, date-fns, uuid, sanitize-html); the
+libraries alone are as good. What the packages add is the platform's conventions: its errors, its
+logger, its literals with texts, and one copy per process.
+
+## Masked ids: sequence numbers that cannot be counted
+
+**Situation.** Orders are numbered by a database sequence. Shown in a URL (`/orders/567`), the id
+tells a competitor how many orders there are and lets anyone try the next one.
+
+**In NestJS.** Nothing is built in. Teams add sqids (formerly hashids), which does this well, and
+wire its alphabet, its errors and its config themselves.
+
+**What Leyyo offers.** `@leyyo/util-cloak` encodes non-negative integer ids with a shuffled
+alphabet kept as a secret in config: integer, hex, letters, base36, base62, UUID-shaped or custom.
+`decode` answers `undefined` for any text this cloak did not write.
+
+```ts
+@Config('com.acme.orders.CloakConfig', { prefix: 'CLOAK' })
+export class CloakConfig {
+  // CLOAK_ORDER, made once with cloak.random('base62')
+  @Field('leyyo.core.PlainText') @Secret() order!: string;
+}
+
+const orders = cloak.base62(config.get(CloakConfig).order, { minLength: 10 });
+orders.encode(567); // '9CfSe8PdAr'
+const id = orders.decode(params.orderId);
+if (id === undefined) {
+  throw new NotFoundError({ entity: 'order' });
+}
+```
+
+**What it brings.**
+
+- A foreign or tampered id reads like a missing record; no error leaks how decoding works.
+- The pattern never shows: a codec logged, inspected or serialized gives only its kind, base and
+  minimum length, and developer errors never carry it.
+- The masked ids equal those of the legacy `@leyyo/mask-id`, so ids already given out stay valid.
+
+**Why it is shaped this way.** It is obfuscation, not encryption: it hides how many records there
+are and which comes next, nothing more. Each entity gets its own pattern so masked ids of two
+entities do not match, and a pattern created at start is never used: ids would change with every
+pod.
+
+## One retry for the whole platform
+
+**Situation.** HTTP calls, broker publishes, queue jobs and SQL connections all retry. Written
+four times, they double delays differently, forget jitter, ignore the server's `Retry-After`, or
+sleep for minutes after a shutdown signal.
+
+**In NestJS.** Each library retries its own way: axios-retry, rxjs `retry`, the driver's options,
+p-retry in application code. p-retry itself is solid.
+
+**What Leyyo offers.** `@leyyo/util-retry` is the one retry of the platform: delays that double up
+to a limit, jitter (full by default, or a share), a wait the server asks for, and waits that a
+signal ends. Each area keeps only what is its own (which errors are worth another try, where the
+server's wait comes from).
+
+```ts
+const answer = await retryTool.run((attempt) => callTheService(attempt), {
+  times: 3,
+  delayMs: 200,
+  maxDelayMs: 5_000,
+  isRetryable: (e) => e instanceof ServiceUnavailableError,
+  waitOf: (e) => retryTool.afterOf(headersOf(e)['retry-after']), // the server's wait wins
+  signal,
+});
+```
+
+**What it brings.**
+
+- Callers that failed together do not come back together ("Full Jitter" of the AWS Architecture
+  Blog).
+- A `Retry-After` longer than `maxDelayMs` ends the tries at once; a caller never sleeps for
+  minutes.
+- Callbacks never replace the work's error: an `isRetryable` that throws counts as `false` and is
+  logged.
+- Every wait is capped at 2,147,483,647 ms, since a longer Node.js timer would fire after 1 ms.
+
+## Deciding what an error becomes
+
+**Situation.** Reading an exchange rate may fail and should fall back to 1; deleting a cache key may
+fail and should be ignored; a parse should return a result or an error without `try`. Each such
+`try`/`catch` is written slightly differently, and errors get logged twice or never.
+
+**In NestJS.** Plain `try`/`catch`, or neverthrow for result types, which is richer than Leyyo's
+`Either`.
+
+**What Leyyo offers.** `@leyyo/util-enveloper` runs a callback and decides what its error becomes:
+swallowed with a fallback, handled, ignored, propagated, or returned as an `Either`, each with an
+`...Async` twin. Expected errors (`ignored`) are never logged; `propagate` and `either` never log,
+since the error is logged once where it is handled.
+
+```ts
+const rate = enveloper.swallow(() => rates.get('EUR'), { fallback: 1 });
+await enveloper.ignoreAsync(() => cache.delete(key));
+
+const result = enveloper.either(() => parse(input)); // Either<Parsed, BaseError>
+if (result.isSecond) {
+  log.warn('input could not be parsed', result.second);
+}
+```
+
+**What it brings.**
+
+- The decision is named (`swallow`, `ignore`, `propagate`), not hidden in a `catch` block.
+- One logging policy: an error is written once, expected ones never.
+- `enveloper.fork({ log: false })` gives a quiet copy without changing the shared one.
+
+## Dates in UTC, whatever the process's time zone
+
+**Situation.** "Orders older than 30 days" and "the start of this week" give different answers on a
+developer's laptop in Istanbul and on a pod in UTC.
+
+**In NestJS.** date-fns, Day.js or Luxon, each set to UTC by the team;
+`new Date('2026-01-31T10:00')` is read as local time.
+
+**What Leyyo offers.** `@leyyo/util-date` does date arithmetic in UTC on date-fns, reads an ISO text
+without an offset as UTC, and describes relative times as data (`{ amount, unit, edge }`) with the
+same unit and part names as the date validators of leyyo/rule-mono.
+
+```ts
+dateTool.add('2026-01-31T10:00:00Z', 1, 'month'); // 2026-02-28T10:00:00Z
+dateTool.startOf(new Date(), 'week'); // Monday 00:00 UTC
+dateTool.isBefore(order.createdAt, { amount: -30, unit: 'day' }); // older than 30 days
+```
+
+**What it brings.**
+
+- The same answer on every machine and in every test.
+- `TimeUnit`, `DatePart` and `TimeEdge` are literals with texts, shared with `@After`, `@Before` and
+  `@InRange`.
+
+## Utility types for the backend and the front end
+
+**Situation.** "Exactly one of `id` or `number`", "the keys of the string fields", "a value or a
+function that gives it": the same helper types are written again in each service and in the
+Angular application.
+
+**In NestJS.** type-fest covers this and more; it is the usual choice and richer than this
+package.
+
+**What Leyyo offers.** `@leyyo/util-types` holds types only, with no code and no dependencies, so a
+Node.js service and an Angular front end use it alike: `ExactlyOne`, `AtMostOne`, `Xor`,
+`KeysOfType`, `PickByType`, `JsonValue`, `CamelToSnake`, `ValueOrCallback`, ...
+
+```ts
+type OrderLookup = ExactlyOne<{ id: number; number: string }>; // { id } or { number }, never both
+type TextKeys = KeysOfType<Order, string>;
+```
+
+**What it brings.**
+
+- The types the platform's own APIs use, available to applications under the same names.
+- Nothing to load at runtime; `import type` erases it.
+
+## Items compared by their key
+
+**Situation.** Products loaded twice must be deduplicated by `id`, a cart compared with removed
+items by `id`, a list sorted by `name`. Every call repeats `(p) => p.id`.
+
+**In NestJS.** lodash or es-toolkit `uniqBy`, `differenceBy`, `sortBy`, with the key given at every
+call.
+
+**What Leyyo offers.** `@leyyo/util-collection` wraps es-toolkit; a class says once how its items
+are told apart and ordered with `@ItemKey` and `@ItemOrder`, decorators of the core's registry.
+
+```ts
+@ItemKey('id')
+@ItemOrder('name')
+class Product {
+  constructor(
+    readonly id: number,
+    readonly name: string,
+  ) {}
+}
+
+collection.unique(products); // one product per id
+collection.sort(products); // by name
+```
+
+**What it brings.**
+
+- The key is written once, on the class; subclasses inherit it or give their own.
+- A key or an order that is neither a property name nor a function fails as a developer error.
+
+## At parity
+
+- `@leyyo/util-uuid` (v4, v7 sorted by time, validation, versions) and the `uuid` library.
+- `@leyyo/util-html` (finding and stripping tags, the answer still escaped HTML) and
+  `sanitize-html`.
+- `@leyyo/util-either` and `@leyyo/util-builder`, small tools that neverthrow and builder
+  libraries also give; they exist so the other packages share one shape.
