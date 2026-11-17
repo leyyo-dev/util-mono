@@ -55,6 +55,28 @@ const answer = await retryTool.run((attempt) => callTheService(attempt), {
 | `wait(ms, signal?)`                   | waits `ms`; an abort ends it early, without an error                                                  |
 | `defaultDelayMs`, `defaultMaxDelayMs` | 100 ms and 30 000 ms, used when the options give none                                                 |
 
+## On service methods
+
+`@Retryable` tries an async method of a service again, with the same options, on
+`defineMethodInterceptor` of `@leyyo/core`:
+
+```ts
+import { Retryable } from '@leyyo/util-retry';
+
+@Injectable()
+class StockService {
+  @Retryable({ times: 3, delayMs: 200, retryOn: [ServiceUnavailableError] })
+  async reserve(sku: string): Promise<void> { ... }
+}
+```
+
+- `retryOn` lists the error classes worth another try (subclasses too), `isRetryable` decides
+  beside it; every error without them, never a `DeveloperError` (a mistake fails at once).
+- Every failed try that is tried again is a warning of the class's logger (`tried again`, with
+  the method, the try and the wait).
+- Wrong options fail as the class is defined; a method that returns no promise fails at its first
+  call (`leyyo.util.retry.not-async`): a wait between tries needs an async method.
+
 ## Jitter
 
 Callers that failed together (a server restarted, a network blip) would try again together with

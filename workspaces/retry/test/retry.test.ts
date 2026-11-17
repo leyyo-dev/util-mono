@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, test, vi } from 'vitest';
 import { strict as assert } from 'node:assert';
-import { DeveloperError } from '@leyyo/core';
+import { BaseError, DeveloperError } from '@leyyo/core';
 import { testTool } from '@leyyo/core/testing';
-import { retryTool, type RetryAttempt } from '@leyyo/util-retry';
+import { Retryable, retryTool, type RetryAttempt } from '@leyyo/util-retry';
 
 /** An error of a test that a work fails with. */
 class FlakyError extends DeveloperError {
@@ -455,5 +455,61 @@ describe('[1.5] run', () => {
       (e: unknown) => e === error,
     );
     assert.equal(onRetry.mock.calls.length, 0);
+  });
+});
+
+describe('[1.6] @Retryable', () => {
+  class DownError extends BaseError {}
+  class BadInputError extends BaseError {}
+  const fast = { delayMs: 0, jitter: 'none' } as const;
+
+  test('[1.6.1] tries an async method again until it succeeds; only the errors of retryOn', async () => {
+    class Stock {
+      failures = 2;
+      calls = 0;
+      @Retryable({ times: 3, ...fast, retryOn: [DownError] }) async reserve(
+        sku: string,
+      ): Promise<string> {
+        await Promise.resolve();
+        this.calls++;
+        if (this.failures-- > 0) {
+          throw new DownError('down');
+        }
+        return `reserved ${sku}`;
+      }
+
+      @Retryable({ times: 3, ...fast, retryOn: [DownError] }) async check(): Promise<void> {
+        await Promise.resolve();
+        this.calls++;
+        throw new BadInputError('bad');
+      }
+    }
+    const stock = new Stock();
+    const reserved = stock.reserve('a');
+    await vi.runAllTimersAsync();
+    assert.equal(await reserved, 'reserved a');
+    assert.equal(stock.calls, 3);
+    const other = new Stock();
+    await assert.rejects(other.check(), BadInputError);
+    assert.equal(other.calls, 1);
+  });
+
+  test('[1.6.2] wrong options fail as the class is defined; a method without a promise at its first call', async () => {
+    assert.equal(
+      testTool.codeOf(() => Retryable({ times: -1 })),
+      'leyyo.util.retry.invalid-options',
+    );
+    class Sync {
+      calls = 0;
+      @Retryable({ times: 2, ...fast }) now(): string {
+        this.calls++;
+        return 'now';
+      }
+    }
+    const sync = new Sync();
+    const error = await testTool.rejectionOf(sync.now() as unknown as Promise<unknown>);
+    assert.ok(error instanceof DeveloperError);
+    assert.equal(error.code, 'leyyo.util.retry.not-async');
+    assert.equal(sync.calls, 1);
   });
 });

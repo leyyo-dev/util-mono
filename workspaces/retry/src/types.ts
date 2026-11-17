@@ -117,3 +117,11 @@ export interface RetryTool {
    */
   run<R>(work: (attempt: number) => Promise<R>, options: RetryRunOptions): Promise<R>;
 }
+
+/** The options of `@Retryable`: the retry, and which errors are worth another try. */
+export interface RetryableOptions extends RetryOptions {
+  /** Error classes worth another try (an error of a subclass too); every error without it. */
+  readonly retryOn?: readonly (abstract new (...args: never[]) => unknown)[];
+  /** Whether an error is worth another try, beside `retryOn` (both must say yes). */
+  readonly isRetryable?: (e: unknown) => boolean;
+}
