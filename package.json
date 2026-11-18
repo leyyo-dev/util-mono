@@ -31,7 +31,8 @@
     "workspaces/date",
     "workspaces/uuid",
     "workspaces/html",
-    "workspaces/retry"
+    "workspaces/retry",
+    "workspaces/circuit"
   ],
   "engines": {
     "node": ">=26"

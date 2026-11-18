@@ -1,0 +1,5 @@
+{
+  "leyyo.util.circuit.error": {
+    "CircuitOpenError": "the circuit {{name}} is open; try again in {{retryAfterMs}} ms"
+  }
+}
