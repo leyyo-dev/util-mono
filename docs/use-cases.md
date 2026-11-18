@@ -83,6 +83,39 @@ const answer = await retryTool.run((attempt) => callTheService(attempt), {
   logged.
 - Every wait is capped at 2,147,483,647 ms, since a longer Node.js timer would fire after 1 ms.
 
+## Retries and circuit breakers on service methods: `@Retryable`, `@CircuitBreaker` (2026-11-18)
+
+**Situation.** A service method calls a partner that is sometimes down. It should try again a few
+times, and when the partner keeps failing, stop calling it for a while instead of making every
+caller wait for a timeout.
+
+**In NestJS.** Interceptors wrap handlers only, so service methods need a wrapper in every caller
+or community packages with their own models: p-retry or rxjs `retry` for tries, opossum for
+circuit breakers.
+
+**What Leyyo offers.** `@Retryable` of `@leyyo/util-retry` tries an async method again with the
+options of `retryTool.run`; `@CircuitBreaker` of the new `@leyyo/util-circuit` guards it with a
+circuit that counts like Resilience4j's count-based window. Both are built on
+`defineMethodInterceptor` of `@leyyo/core`, and `circuits.of(name)` gives the same circuit in code.
+
+```ts
+@Injectable()
+class StockService {
+  @Retryable({ times: 2, isRetryable: (e) => !(e instanceof CircuitOpenError) })
+  @CircuitBreaker({ failOn: [ServiceUnavailableError], openMs: 10_000 })
+  async reserve(sku: string): Promise<void> { ... }
+}
+```
+
+**What it brings.**
+
+- Only the errors of `retryOn` / `failOn` count; a `DeveloperError` is never tried again.
+- An open circuit fails at once with `CircuitOpenError` (503); after `openMs` a few trial calls
+  close it or open it again. Opening is a warning of the logger, every repeated try too.
+- Written in this order, every try goes through the circuit and an open circuit is not waited on.
+- Wrong options fail as the class is defined; a method that returns no promise fails at its first
+  call.
+
 ## Deciding what an error becomes
 
 **Situation.** Reading an exchange rate may fail and should fall back to 1; deleting a cache key may
