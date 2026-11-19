@@ -61,7 +61,7 @@ class StockService {
 | `isFailure`     | all     | whether an error counts as a failure, beside `failOn`                         |
 
 - The states are `closed`, `open` and `half-open`; opening is a warning of the logger
-  `leyyo.util.circuit`, closing an info line.
+  `leyyo.util.Circuit`, closing an info line.
 - A circuit is made with the options of its first use; later uses by the same name share it.
 - `@CircuitBreaker` is for methods that return a promise.
 - With `@Retryable` of `@leyyo/util-retry`, write the retry first, so every try goes through the

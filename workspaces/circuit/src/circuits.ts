@@ -12,8 +12,7 @@ interface Settings {
   readonly isFailure: (e: unknown) => boolean;
 }
 
-/** The logger of the circuits; read when it writes. */
-const log = () => logger.named('leyyo.util.circuit');
+const log = logger.named('leyyo.util.Circuit');
 
 /** One circuit: a window of the last outcomes, and when it opened. */
 class CircuitImpl implements Circuit {
@@ -110,10 +109,10 @@ class CircuitImpl implements Circuit {
     this._trialOutcomes = [];
     if (state === 'open') {
       this._openedAt = Date.now();
-      log().warn('circuit opened', { circuit: this.name, openMs: this._settings.openMs });
+      log.warn('circuit opened', { circuit: this.name, openMs: this._settings.openMs });
     } else if (state === 'closed') {
       this._window = [];
-      log().info('circuit closed', { circuit: this.name });
+      log.info('circuit closed', { circuit: this.name });
     }
   }
 }

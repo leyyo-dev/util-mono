@@ -1,6 +1,8 @@
 import { DeveloperError, logger } from '@leyyo/core';
 import type { RetryOptions, RetryRunOptions, RetryTool } from './types.ts';
 
+const log = logger.named('leyyo.util.RetryTool');
+
 /** The longest delay of a Node.js timer; a longer one fires after 1 ms. */
 const MAX_TIMER_MS = 2_147_483_647;
 
@@ -152,9 +154,7 @@ class RetryToolImpl implements RetryTool {
     try {
       return call();
     } catch (e) {
-      logger
-        .named('leyyo.util.RetryTool')
-        .warn('a retry callback failed', e, { callback: name, workError: nameOf(error) });
+      log.warn('a retry callback failed', e, { callback: name, workError: nameOf(error) });
       return fallback;
     }
   }
