@@ -223,6 +223,23 @@ collection.sort(products); // by name
 - The key is written once, on the class; subclasses inherit it or give their own.
 - A key or an order that is neither a property name nor a function fails as a developer error.
 
+## The services a service calls, defined once: `@RemoteService`
+
+**Situation.** Velo's `orders` service calls `catalog` from several clients and, later, over gRPC
+as well. The address, the token, the time limit and the circuit of `catalog` must be the same for
+all of them, and each called service may need its own token.
+
+**In NestJS.** Nothing ties the clients of one service together; each module registers its own
+`HttpModule` and wires its own interceptor and breaker.
+
+**What Leyyo offers.** `@RemoteService({ baseUrl, remote, token, timeoutMs, retry, circuit })` of
+`@leyyo/util-remote` on an empty class (`velo.catalog.CatalogService`); every transport reads it
+with `remoteServices.get(cls)`. The full story, with the HTTP clients, is in leyyo/http-mono's
+`docs/use-cases.md` ("Each called service defined once").
+
+**What it brings.** One definition per service, checked as the class is defined (its retry and
+circuit options by their own packages), and transport-free, so the core stays slim.
+
 ## At parity
 
 - `@leyyo/util-uuid` (v4, v7 sorted by time, validation, versions) and the `uuid` library.
