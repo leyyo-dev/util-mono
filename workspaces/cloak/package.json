@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-cloak",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "Masked ids of the Leyyo platform for Node.js: incremental integer ids shown outside in another form",
   "keywords": [
     "leyyo",

@@ -75,7 +75,7 @@ cloak.random('base62'); // a new shuffled alphabet; cloak.random('custom', 20) f
 
 ```ts
 import { Config, Field, Secret } from '@leyyo/core';
-import { FQN } from '../fqn.ts';
+import { FQN } from '../namespace.ts';
 
 @Config(FQN.of('CloakConfig'), { prefix: 'CLOAK' })
 export class CloakConfig {
