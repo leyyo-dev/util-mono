@@ -22,7 +22,7 @@ alphabet kept as a secret in config: integer, hex, letters, base36, base62, UUID
 `decode` answers `undefined` for any text this cloak did not write.
 
 ```ts
-@Config('com.acme.orders.CloakConfig', { prefix: 'CLOAK' })
+@Config('velo.orders.CloakConfig', { prefix: 'CLOAK' })
 export class CloakConfig {
   // CLOAK_ORDER, made once with cloak.random('base62')
   @Field('leyyo.core.PlainText') @Secret() order!: string;
