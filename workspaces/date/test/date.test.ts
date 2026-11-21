@@ -1,4 +1,4 @@
-import { describe, test } from 'vitest';
+import { describe, onTestFinished, test, vi } from 'vitest';
 import { strict as assert } from 'node:assert';
 import { testTool } from '@leyyo/core/testing';
 import { dateTool, DatePartItems, TimeUnitItems } from '@leyyo/util-date';
@@ -146,24 +146,18 @@ describe('[1.5] developer errors', () => {
 
 describe('[1.6] time zone of the process', () => {
   test('[1.6.1] ISO texts without an offset are UTC; every part is read in UTC', () => {
-    const zone = process.env['TZ'];
-    process.env['TZ'] = 'Asia/Kolkata';
-    try {
-      assert.equal(
-        dateTool.add('2026-01-31T10:20:30', 0, 'day').toISOString(),
-        '2026-01-31T10:20:30.000Z',
-      );
-      assert.equal(dateTool.part('2026-01-31 10:20', 'hour'), 10);
-      assert.equal(dateTool.part('2026-01-31T10:20:30.400Z', 'second'), 30);
-      assert.equal(dateTool.part('2026-01-31T10:20:30.400Z', 'millisecond'), 400);
-      // Local mean time of Kolkata was +5:53:28, so the local seconds differ there.
-      assert.equal(dateTool.part('1850-01-01T00:00:00Z', 'second'), 0);
-    } finally {
-      if (zone === undefined) {
-        delete process.env['TZ'];
-      } else {
-        process.env['TZ'] = zone;
-      }
-    }
+    vi.stubEnv('TZ', 'Asia/Kolkata');
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    assert.equal(
+      dateTool.add('2026-01-31T10:20:30', 0, 'day').toISOString(),
+      '2026-01-31T10:20:30.000Z',
+    );
+    assert.equal(dateTool.part('2026-01-31 10:20', 'hour'), 10);
+    assert.equal(dateTool.part('2026-01-31T10:20:30.400Z', 'second'), 30);
+    assert.equal(dateTool.part('2026-01-31T10:20:30.400Z', 'millisecond'), 400);
+    // Local mean time of Kolkata was +5:53:28, so the local seconds differ there.
+    assert.equal(dateTool.part('1850-01-01T00:00:00Z', 'second'), 0);
   });
 });

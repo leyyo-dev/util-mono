@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-redis",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "The errors of node-redis classified once for the Leyyo platform: authentication, quota, query, timeout or a lost connection",
   "keywords": [
     "leyyo",
