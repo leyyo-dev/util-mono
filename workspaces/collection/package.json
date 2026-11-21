@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-collection",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "description": "Arrays and objects of the Leyyo platform for Node.js: set operations, deep equality and item keys, on es-toolkit",
   "keywords": [
     "leyyo",
@@ -55,10 +55,10 @@
     "x:type": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@leyyo/core": "^2.0.0"
+    "@leyyo/core": "^2.0.60"
   },
   "devDependencies": {
-    "@leyyo/core": "^2.0.0"
+    "@leyyo/core": "^2.0.60"
   },
   "dependencies": {
     "es-toolkit": "^1.52.0"

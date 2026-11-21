@@ -1,12 +1,4 @@
-import {
-  differenceBy,
-  intersectionBy,
-  isEqualWith,
-  isPlainObject,
-  shuffle,
-  unionBy,
-  uniqBy,
-} from 'es-toolkit';
+import { differenceBy, intersectionBy, isEqualWith, shuffle, unionBy, uniqBy } from 'es-toolkit';
 import { get } from 'es-toolkit/compat';
 import { DeepKey, isInstance } from './deep-key.ts';
 import { ItemLookup } from './item.ts';
@@ -19,6 +11,7 @@ import type {
   SortKeysOptions,
   SortOptions,
 } from './types.ts';
+import { isPlainObject } from '@leyyo/core';
 
 /** The rank of a type in the natural order of mixed values. */
 const RANK: Readonly<Record<string, number>> = {
@@ -210,7 +203,7 @@ class CollectionImpl implements Collection {
       return isTop && !isDeep ? [...list] : list.map((i) => this._sortKeys(i, isDeep, false));
     }
     if (isPlainObject(value)) {
-      const record = value as Record<string, unknown>;
+      const record = value;
       return Object.fromEntries(
         Object.keys(record)
           .sort()
