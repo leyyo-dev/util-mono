@@ -240,6 +240,22 @@ with `remoteServices.get(cls)`. The full story, with the HTTP clients, is in ley
 **What it brings.** One definition per service, checked as the class is defined (its retry and
 circuit options by their own packages), and transport-free, so the core stays slim.
 
+## The failures of Redis, told apart once (2026-11-21)
+
+**Situation.** Velo keeps its bike search, its vectors and its sensor series on Redis. A wrong
+password must not be retried as a lost connection, a full server (`OOM`) is a quota, and a
+refused command is the caller's mistake. node-redis gives most of its errors the name `Error`, so
+each driver read the class names and the reply prefixes itself, three times, a little differently.
+
+**In NestJS.** Each module maps the library's errors in its own exception filter.
+
+**What Leyyo offers.** `redisErrors.classOf(e, { authentication, quota, query, timeout,
+unavailable })` of `@leyyo/util-redis`: the kind of a node-redis failure, a transaction read by its
+first failed reply, mapped to the driver's own classes. It depends on no Redis library.
+
+**What it brings.** The drivers of vector, search and timeseries agree on what is retried, what is
+a quota and what is the caller's fault.
+
 ## At parity
 
 - `@leyyo/util-uuid` (v4, v7 sorted by time, validation, versions) and the `uuid` library.

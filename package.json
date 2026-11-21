@@ -33,7 +33,8 @@
     "workspaces/html",
     "workspaces/retry",
     "workspaces/circuit",
-    "workspaces/remote"
+    "workspaces/remote",
+    "workspaces/redis"
   ],
   "engines": {
     "node": ">=26"

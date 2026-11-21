@@ -41,6 +41,7 @@ workspace versions on its own.
 | retry      | `workspaces/retry`      | `@leyyo/util-retry`      | tries a work again: doubling waits, `Retry-After`, abortable waits         |
 | circuit    | `workspaces/circuit`    | `@leyyo/util-circuit`    | circuit breakers: fail at once while a service recovers, `@CircuitBreaker` |
 | remote     | `workspaces/remote`     | `@leyyo/util-remote`     | the services this one calls, defined once by FQN (`@RemoteService`)        |
+| redis      | `workspaces/redis`      | `@leyyo/util-redis`      | the kind of a node-redis failure, for every driver on Redis                |
 
 More utilities come later; see `docs/todo.md`.
 
