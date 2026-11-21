@@ -195,7 +195,7 @@ type TextKeys = KeysOfType<Order, string>;
 
 ## Items compared by their key
 
-**Situation.** Products loaded twice must be deduplicated by `id`, a cart compared with removed
+**Situation.** Bikes loaded twice must be deduplicated by `id`, a cart compared with removed
 items by `id`, a list sorted by `name`. Every call repeats `(p) => p.id`.
 
 **In NestJS.** lodash or es-toolkit `uniqBy`, `differenceBy`, `sortBy`, with the key given at every
@@ -207,15 +207,15 @@ are told apart and ordered with `@ItemKey` and `@ItemOrder`, decorators of the c
 ```ts
 @ItemKey('id')
 @ItemOrder('name')
-class Product {
+class Bike {
   constructor(
     readonly id: number,
     readonly name: string,
   ) {}
 }
 
-collection.unique(products); // one product per id
-collection.sort(products); // by name
+collection.unique(bikes); // one bike per id
+collection.sort(bikes); // by name
 ```
 
 **What it brings.**
