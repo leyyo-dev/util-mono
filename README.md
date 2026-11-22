@@ -43,7 +43,7 @@ workspace versions on its own.
 | remote     | `workspaces/remote`     | `@leyyo/util-remote`     | the services this one calls, defined once by FQN (`@RemoteService`)        |
 | redis      | `workspaces/redis`      | `@leyyo/util-redis`      | the kind of a node-redis failure, for every driver on Redis                |
 
-More utilities come later; see `docs/todo.md`.
+More utilities come later; see `docs/todo.md` of leyyo/common-mono.
 
 ## Commands
 
