@@ -4,8 +4,8 @@ import { DeveloperError, Fqn } from '@leyyo/core';
 import { testTool } from '@leyyo/core/testing';
 import { RemoteService, remoteServices } from '@leyyo/util-remote';
 
-describe('[1.1] a remote service', () => {
-  test('[1.1.1] holds its options under the FQN of its class', () => {
+describe('a remote service', () => {
+  test('[util-t134] holds its options under the FQN of its class', () => {
     const token = (): string => 't';
     @Fqn('velo.stock.StockService')
     @RemoteService({ baseUrl: 'http://stock:8040/stock', remote: 'stock', token, timeoutMs: 3000 })
@@ -19,7 +19,7 @@ describe('[1.1] a remote service', () => {
     assert.equal(remoteServices.baseUrlOf(StockService), 'http://stock:8040/stock');
   });
 
-  test('[1.1.2] reads a baseUrl function when it is asked for', () => {
+  test('[util-t135] reads a baseUrl function when it is asked for', () => {
     let reads = 0;
     @RemoteService({
       baseUrl: () => {
@@ -33,7 +33,7 @@ describe('[1.1] a remote service', () => {
     assert.equal(reads, 1);
   });
 
-  test('[1.1.3] a class without @RemoteService is found as none, and get throws', () => {
+  test('[util-t136] a class without @RemoteService is found as none, and get throws', () => {
     class Plain {
       readonly isPlain = true;
     }
@@ -44,8 +44,8 @@ describe('[1.1] a remote service', () => {
   });
 });
 
-describe('[1.2] options', () => {
-  test('[1.2.1] a wrong timeout, remote name or token fails as the class is defined', () => {
+describe('options', () => {
+  test('[util-t137] a wrong timeout, remote name or token fails as the class is defined', () => {
     const cases: Parameters<typeof RemoteService>[0][] = [
       { timeoutMs: 0 },
       { timeoutMs: 1.5 },
@@ -63,7 +63,7 @@ describe('[1.2] options', () => {
     }
   });
 
-  test('[1.2.2] retry and circuit are checked by their own packages', () => {
+  test('[util-t138] retry and circuit are checked by their own packages', () => {
     const retry = testTool.errorOf(() => {
       remoteServices.check({ retry: { times: -1 } });
     });

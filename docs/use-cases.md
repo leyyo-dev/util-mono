@@ -48,6 +48,8 @@ are and which comes next, nothing more. Each entity gets its own pattern so mask
 entities do not match, and a pattern created at start is never used: ids would change with every
 pod.
 
+**util-u4**
+
 ## One retry for the whole platform
 
 **Situation.** HTTP calls, broker publishes, queue jobs and SQL connections all retry. Written
@@ -83,6 +85,8 @@ const answer = await retryTool.run((attempt) => callTheService(attempt), {
   logged.
 - Every wait is capped at 2,147,483,647 ms, since a longer Node.js timer would fire after 1 ms.
 
+**util-u5**
+
 ## Retries and circuit breakers on service methods: `@Retryable`, `@CircuitBreaker` (2026-11-18)
 
 **Situation.** A service method calls a partner that is sometimes down. It should try again a few
@@ -116,6 +120,8 @@ class StockService {
 - Wrong options fail as the class is defined; a method that returns no promise fails at its first
   call.
 
+**util-u6**
+
 ## Deciding what an error becomes
 
 **Situation.** Reading an exchange rate may fail and should fall back to 1; deleting a cache key may
@@ -146,6 +152,8 @@ if (result.isSecond) {
 - One logging policy: an error is written once, expected ones never.
 - `enveloper.fork({ log: false })` gives a quiet copy without changing the shared one.
 
+**util-u7**
+
 ## Dates in UTC, whatever the process's time zone
 
 **Situation.** "Orders older than 30 days" and "the start of this week" give different answers on a
@@ -170,6 +178,8 @@ dateTool.isBefore(order.createdAt, { amount: -30, unit: 'day' }); // older than 
 - `TimeUnit`, `DatePart` and `TimeEdge` are literals with texts, shared with `@After`, `@Before` and
   `@InRange`.
 
+**util-u8**
+
 ## Utility types for the backend and the front end
 
 **Situation.** "Exactly one of `id` or `number`", "the keys of the string fields", "a value or a
@@ -192,6 +202,8 @@ type TextKeys = KeysOfType<Order, string>;
 
 - The types the platform's own APIs use, available to applications under the same names.
 - Nothing to load at runtime; `import type` erases it.
+
+**util-u9**
 
 ## Items compared by their key
 
@@ -223,6 +235,8 @@ collection.sort(bikes); // by name
 - The key is written once, on the class; subclasses inherit it or give their own.
 - A key or an order that is neither a property name nor a function fails as a developer error.
 
+**util-u10**
+
 ## The services a service calls, defined once: `@RemoteService`
 
 **Situation.** Velo's `orders` service calls `catalog` from several clients and, later, over gRPC
@@ -240,6 +254,8 @@ with `remoteServices.get(cls)`. The full story, with the HTTP clients, is in ley
 **What it brings.** One definition per service, checked as the class is defined (its retry and
 circuit options by their own packages), and transport-free, so the core stays slim.
 
+**util-u11**
+
 ## The failures of Redis, told apart once (2026-11-21)
 
 **Situation.** Velo keeps its bike search, its vectors and its sensor series on Redis. A wrong
@@ -256,6 +272,8 @@ first failed reply, mapped to the driver's own classes. It depends on no Redis l
 **What it brings.** The drivers of vector, search and timeseries agree on what is retried, what is
 a quota and what is the caller's fault.
 
+**util-u12**
+
 ## At parity
 
 - `@leyyo/util-uuid` (v4, v7 sorted by time, validation, versions) and the `uuid` library.
@@ -263,3 +281,5 @@ a quota and what is the caller's fault.
   `sanitize-html`.
 - `@leyyo/util-either` and `@leyyo/util-builder`, small tools that neverthrow and builder
   libraries also give; they exist so the other packages share one shape.
+
+**util-u13**

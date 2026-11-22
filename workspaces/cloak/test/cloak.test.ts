@@ -9,8 +9,8 @@ const IDS = [0, 99, 567, 1209, 45678];
 
 const encodeAll = (codec: CloakCodec): string[] => IDS.map((id) => codec.encode(id));
 
-describe('[1.1] the masked ids of the legacy mask-id', () => {
-  test('[1.1.1] integer, with and without padding', () => {
+describe('the masked ids of the legacy mask-id', () => {
+  test('[util-t34] integer, with and without padding', () => {
     assert.deepEqual(encodeAll(cloak.integer('5026417839', { minLength: 10 })), [
       '5067510371',
       '9904369746',
@@ -21,7 +21,7 @@ describe('[1.1] the masked ids of the legacy mask-id', () => {
     assert.deepEqual(encodeAll(cloak.integer('2135964870')), ['2', '00', '891', '0297', '74932']);
   });
 
-  test('[1.1.2] hex, lower, letter and base62', () => {
+  test('[util-t35] hex, lower, letter and base62', () => {
     assert.deepEqual(encodeAll(cloak.hex('8cb01fea364d9752')), ['8', '04', 'ad2', '6fd', '5f6a']);
     assert.deepEqual(encodeAll(cloak.lower('rcmjagsipdbuhonvqxzywletfk', { minLength: 10 })), [
       'rcjsbvlmby',
@@ -44,7 +44,7 @@ describe('[1.1] the masked ids of the legacy mask-id', () => {
     );
   });
 
-  test('[1.1.3] uuid, with and without hyphens', () => {
+  test('[util-t36] uuid, with and without hyphens', () => {
     assert.deepEqual(encodeAll(cloak.uuid('1f389dc46705a2eb')).slice(0, 2), [
       '00000000-0000-0000-0000-000000000000',
       '80ab86ed-2c15-493f-f394-51c2de68ba07',
@@ -56,8 +56,8 @@ describe('[1.1] the masked ids of the legacy mask-id', () => {
   });
 });
 
-describe('[1.2] round trips', () => {
-  test('[1.2.1] every kind decodes what it encodes', () => {
+describe('round trips', () => {
+  test('[util-t37] every kind decodes what it encodes', () => {
     for (const kind of CloakKindItems) {
       const codec =
         kind === 'custom'
@@ -73,13 +73,13 @@ describe('[1.2] round trips', () => {
     }
   });
 
-  test('[1.2.2] id 0 has a masked form also without padding', () => {
+  test('[util-t38] id 0 has a masked form also without padding', () => {
     const codec = cloak.integer('2135964870');
     assert.equal(codec.encode(0), '2');
     assert.equal(codec.decode('2'), 0);
   });
 
-  test('[1.2.3] the codec tells its kind, base and minimum length, never its pattern', () => {
+  test('[util-t39] the codec tells its kind, base and minimum length, never its pattern', () => {
     const codec = cloak.lower('rcmjagsipdbuhonvqxzywletfk', { minLength: 6 });
     assert.equal(codec.kind, 'lower');
     assert.equal(codec.base, 26);
@@ -91,17 +91,17 @@ describe('[1.2] round trips', () => {
   });
 });
 
-describe('[1.3] refused texts', () => {
+describe('refused texts', () => {
   const codec = cloak.integer('2135964870', { minLength: 4 });
 
-  test('[1.3.1] unknown characters, empty and too long texts', () => {
+  test('[util-t40] unknown characters, empty and too long texts', () => {
     assert.equal(codec.decode('12a4'), undefined);
     assert.equal(codec.decode(''), undefined);
     assert.equal(codec.decode('1'.repeat(65)), undefined);
     assert.equal(codec.decode(42 as unknown as string), undefined);
   });
 
-  test('[1.3.2] another spelling of the same id', () => {
+  test('[util-t41] another spelling of the same id', () => {
     const text = codec.encode(567);
     const padded = cloak.integer('2135964870', { minLength: 6 }).encode(567);
     assert.equal(padded.startsWith(text.slice(0, 3)), true);
@@ -109,7 +109,7 @@ describe('[1.3] refused texts', () => {
     assert.equal(codec.decode(` ${text}`), undefined);
   });
 
-  test('[1.3.3] uuids with misplaced or missing hyphens', () => {
+  test('[util-t42] uuids with misplaced or missing hyphens', () => {
     const uuid = cloak.uuid('1f389dc46705a2eb');
     const text = uuid.encode(99);
     assert.equal(uuid.decode(text), 99);
@@ -119,7 +119,7 @@ describe('[1.3] refused texts', () => {
     assert.equal(cloak.uuid('d7b9c45a8e612f30', { hasHyphens: false }).decode(text), undefined);
   });
 
-  test('[1.3.4] the uuid of id 0 and the id that would naturally get it', () => {
+  test('[util-t43] the uuid of id 0 and the id that would naturally get it', () => {
     const uuid = cloak.uuid('1f389dc46705a2eb');
     const nil = '00000000-0000-0000-0000-000000000000';
     assert.equal(uuid.decode(nil), 0);
@@ -131,8 +131,8 @@ describe('[1.3] refused texts', () => {
   });
 });
 
-describe('[1.4] bigint ids', () => {
-  test('[1.4.1] ids above Number.MAX_SAFE_INTEGER only through decodeBigint', () => {
+describe('bigint ids', () => {
+  test('[util-t44] ids above Number.MAX_SAFE_INTEGER only through decodeBigint', () => {
     const codec = cloak.base62(cloak.random('base62'));
     const id = 2n ** 63n - 1n;
     const text = codec.encode(id);
@@ -142,7 +142,7 @@ describe('[1.4] bigint ids', () => {
     assert.equal(codec.decodeBigint(codec.encode(42)), 42n);
   });
 
-  test('[1.4.2] uuids hold ids below 2^128', () => {
+  test('[util-t45] uuids hold ids below 2^128', () => {
     const uuid = cloak.uuid(cloak.random('uuid'));
     const max = 2n ** 128n - 1n;
     assert.equal(uuid.decodeBigint(uuid.encode(max)), max);
@@ -152,7 +152,7 @@ describe('[1.4] bigint ids', () => {
     );
   });
 
-  test('[1.4.3] encode refuses an id whose masked form decode would refuse', () => {
+  test('[util-t46] encode refuses an id whose masked form decode would refuse', () => {
     const codec = cloak.integer(cloak.random('integer'));
     const max = 10n ** 64n - 1n;
     assert.equal(codec.decodeBigint(codec.encode(max)), max);
@@ -163,8 +163,8 @@ describe('[1.4] bigint ids', () => {
   });
 });
 
-describe('[1.5] developer errors', () => {
-  test('[1.5.1] ids that are not non-negative integers', () => {
+describe('developer errors', () => {
+  test('[util-t47] ids that are not non-negative integers', () => {
     const codec = cloak.integer('2135964870');
     for (const id of [-1, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1, -1n]) {
       assert.equal(
@@ -174,7 +174,7 @@ describe('[1.5] developer errors', () => {
     }
   });
 
-  test('[1.5.2] patterns of a wrong type, length or characters', () => {
+  test('[util-t48] patterns of a wrong type, length or characters', () => {
     assert.equal(
       testTool.codeOf(() => cloak.integer(7 as unknown as string)),
       'leyyo.util.cloak.invalid-pattern',
@@ -205,13 +205,13 @@ describe('[1.5] developer errors', () => {
     );
   });
 
-  test('[1.5.3] the pattern never goes into params', () => {
+  test('[util-t49] the pattern never goes into params', () => {
     const error = testTool.errorOf(() => cloak.integer('2135964877'));
     assert.ok(error instanceof DeveloperError);
     assert.ok(!JSON.stringify(error.params).includes('213596487'));
   });
 
-  test('[1.5.4] minimum lengths out of range', () => {
+  test('[util-t50] minimum lengths out of range', () => {
     for (const minLength of [0, 33, 1.5]) {
       assert.equal(
         testTool.codeOf(() => cloak.hex('8cb01fea364d9752', { minLength })),
@@ -221,15 +221,15 @@ describe('[1.5] developer errors', () => {
   });
 });
 
-describe('[1.6] random alphabets', () => {
-  test('[1.6.1] a shuffled alphabet of the kind', () => {
+describe('random alphabets', () => {
+  test('[util-t51] a shuffled alphabet of the kind', () => {
     const pattern = cloak.random('lower');
     assert.equal(Array.from(pattern).sort().join(''), 'abcdefghijklmnopqrstuvwxyz');
     assert.equal(cloak.random('base62').length, 62);
     assert.equal(cloak.random('custom', 12).length, 12);
   });
 
-  test('[1.6.2] a custom length out of range and an unknown kind', () => {
+  test('[util-t52] a custom length out of range and an unknown kind', () => {
     assert.equal(
       testTool.codeOf(() => cloak.random('custom', 1)),
       'leyyo.util.cloak.custom-length',

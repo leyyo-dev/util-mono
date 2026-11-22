@@ -30,8 +30,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('[1.1] check', () => {
-  test('[1.1.1] whole numbers of 0 or more pass', () => {
+describe('check', () => {
+  test('[util-t141] whole numbers of 0 or more pass', () => {
     assert.doesNotThrow(() => {
       retryTool.check({ times: 0 });
     });
@@ -40,7 +40,7 @@ describe('[1.1] check', () => {
     });
   });
 
-  test('[1.1.2] a negative number, a fraction or a missing times is refused with its option', () => {
+  test('[util-t142] a negative number, a fraction or a missing times is refused with its option', () => {
     const of = (options: object): unknown =>
       testTool.errorOf(() => {
         retryTool.check(options as never);
@@ -61,7 +61,7 @@ describe('[1.1] check', () => {
     }
   });
 
-  test('[1.1.3] jitter is full, none or a share from 0 to 1', () => {
+  test('[util-t143] jitter is full, none or a share from 0 to 1', () => {
     for (const jitter of ['full', 'none', 0, 0.2, 1] as const) {
       assert.doesNotThrow(() => {
         retryTool.check({ times: 1, jitter });
@@ -81,8 +81,8 @@ describe('[1.1] check', () => {
   });
 });
 
-describe('[1.2] delayOf', () => {
-  test('[1.2.1] doubles delayMs up to maxDelayMs', () => {
+describe('delayOf', () => {
+  test('[util-t144] doubles delayMs up to maxDelayMs', () => {
     const options = { times: 10, delayMs: 100, maxDelayMs: 500, jitter: 'none' } as const;
     assert.deepEqual(
       [1, 2, 3, 4, 5].map((a) => retryTool.delayOf(options, a)),
@@ -90,7 +90,7 @@ describe('[1.2] delayOf', () => {
     );
   });
 
-  test('[1.2.2] 100 ms and 30 s by default; isBackoff false keeps the delay', () => {
+  test('[util-t145] 100 ms and 30 s by default; isBackoff false keeps the delay', () => {
     assert.equal(retryTool.delayOf({ times: 1, jitter: 'none' }, 1), retryTool.defaultDelayMs);
     assert.equal(retryTool.delayOf({ times: 20, jitter: 'none' }, 20), retryTool.defaultMaxDelayMs);
     assert.equal(
@@ -99,7 +99,7 @@ describe('[1.2] delayOf', () => {
     );
   });
 
-  test('[1.2.3] full jitter by default: random(0, delay) of the capped delay', () => {
+  test('[util-t146] full jitter by default: random(0, delay) of the capped delay', () => {
     const options = { times: 10, delayMs: 100, maxDelayMs: 500 };
     assert.equal(
       retryTool.delayOf(options, 3, () => 0.5),
@@ -119,7 +119,7 @@ describe('[1.2] delayOf', () => {
     );
   });
 
-  test('[1.2.4] none keeps the delay whatever random says', () => {
+  test('[util-t147] none keeps the delay whatever random says', () => {
     const options = { times: 10, delayMs: 100, jitter: 'none' } as const;
     assert.equal(
       retryTool.delayOf(options, 2, () => 0),
@@ -131,7 +131,7 @@ describe('[1.2] delayOf', () => {
     );
   });
 
-  test('[1.2.5] a share spreads the delay by ± that share of it', () => {
+  test('[util-t148] a share spreads the delay by ± that share of it', () => {
     const options = { times: 10, delayMs: 1_000, maxDelayMs: 1_000, jitter: 0.2 };
     assert.equal(
       retryTool.delayOf(options, 1, () => 0),
@@ -156,23 +156,23 @@ describe('[1.2] delayOf', () => {
   });
 });
 
-describe('[1.3] afterOf', () => {
-  test('[1.3.1] whole seconds', () => {
+describe('afterOf', () => {
+  test('[util-t149] whole seconds', () => {
     assert.equal(retryTool.afterOf('0'), 0);
     assert.equal(retryTool.afterOf(' 120 '), 120_000);
   });
 
-  test('[1.3.2] a date: the time until it, 0 when it has passed', () => {
+  test('[util-t150] a date: the time until it, 0 when it has passed', () => {
     vi.setSystemTime(new Date('2026-11-14T10:00:00Z'));
     assert.equal(retryTool.afterOf('Sat, 14 Nov 2026 10:00:30 GMT'), 30_000);
     assert.equal(retryTool.afterOf('Sat, 14 Nov 2026 09:00:00 GMT'), 0);
   });
 
-  test('[1.3.3] none or unreadable', () => {
+  test('[util-t151] none or unreadable', () => {
     assert.equal(retryTool.afterOf(undefined), undefined);
     assert.equal(retryTool.afterOf('soon'), undefined);
   });
-  test('[1.3.4] fractions of seconds are read; negative numbers and numbers that are no date are not', () => {
+  test('[util-t152] fractions of seconds are read; negative numbers and numbers that are no date are not', () => {
     assert.equal(retryTool.afterOf('1.5'), 1500);
     assert.equal(retryTool.afterOf('-1'), undefined);
     assert.equal(retryTool.afterOf('1.5.2'), undefined);
@@ -180,8 +180,8 @@ describe('[1.3] afterOf', () => {
   });
 });
 
-describe('[1.4] wait', () => {
-  test('[1.4.1] ends after its milliseconds', async () => {
+describe('wait', () => {
+  test('[util-t153] ends after its milliseconds', async () => {
     let isDone = false;
     void retryTool.wait(1000).then(() => (isDone = true));
     await vi.advanceTimersByTimeAsync(999);
@@ -190,7 +190,7 @@ describe('[1.4] wait', () => {
     assert.equal(isDone, true);
   });
 
-  test('[1.4.2] an abort ends it early; an aborted signal does not wait at all', async () => {
+  test('[util-t154] an abort ends it early; an aborted signal does not wait at all', async () => {
     const controller = new AbortController();
     let isDone = false;
     void retryTool.wait(60_000, controller.signal).then(() => (isDone = true));
@@ -202,8 +202,8 @@ describe('[1.4] wait', () => {
   });
 });
 
-describe('[1.5] run', () => {
-  test('[1.5.1] tries again after doubling waits until the work succeeds', async () => {
+describe('run', () => {
+  test('[util-t155] tries again after doubling waits until the work succeeds', async () => {
     const { attempts, work } = flaky(2);
     const heard: RetryAttempt[] = [];
     const result = retryTool.run(work, {
@@ -229,7 +229,7 @@ describe('[1.5] run', () => {
     assert.ok(heard[0]?.error instanceof FlakyError);
   });
 
-  test('[1.5.2] throws the last error after times tries again; 0 runs once', async () => {
+  test('[util-t156] throws the last error after times tries again; 0 runs once', async () => {
     const { attempts, work } = flaky(10, (attempt) => new FlakyError(attempt));
     const error = testTool.rejectionOf(retryTool.run(work, { times: 2, delayMs: 10 }));
     await vi.runAllTimersAsync();
@@ -241,7 +241,7 @@ describe('[1.5] run', () => {
     assert.deepEqual(once.attempts, [1]);
   });
 
-  test('[1.5.3] an error that is not retryable is thrown at once', async () => {
+  test('[util-t157] an error that is not retryable is thrown at once', async () => {
     const { attempts, work } = flaky(1);
     await assert.rejects(
       retryTool.run(work, { times: 3, isRetryable: (e) => !(e instanceof FlakyError) }),
@@ -250,7 +250,7 @@ describe('[1.5] run', () => {
     assert.deepEqual(attempts, [1]);
   });
 
-  test('[1.5.4] a wait the server asks for replaces the delay; a longer one than maxDelayMs ends the tries', async () => {
+  test('[util-t158] a wait the server asks for replaces the delay; a longer one than maxDelayMs ends the tries', async () => {
     const asked = flaky(1, () => new FlakyError(5_000));
     const waitOf = (e: unknown): number | undefined =>
       e instanceof FlakyError ? e.value : undefined;
@@ -268,7 +268,7 @@ describe('[1.5] run', () => {
     assert.deepEqual(tooLong.attempts, [1]);
   });
 
-  test('[1.5.5] an abort in a wait stops the tries with the error of aborted, else the last error', async () => {
+  test('[util-t159] an abort in a wait stops the tries with the error of aborted, else the last error', async () => {
     const controller = new AbortController();
     const first = flaky(5);
     const canceled = new FlakyError(-1);
@@ -286,7 +286,7 @@ describe('[1.5] run', () => {
     assert.deepEqual(first.attempts, [1]);
 
     // Aborted during a wait, without aborted: the last error. (A signal aborted before the first
-    // try throws its reason without a try, [1.5.11].)
+    // try throws its reason without a try, util-t165.)
     const again = new AbortController();
     const second = flaky(5);
     const last = testTool.rejectionOf(
@@ -298,7 +298,7 @@ describe('[1.5] run', () => {
     assert.deepEqual(second.attempts, [1]);
   });
 
-  test('[1.5.6] invalid options are refused before the first try', async () => {
+  test('[util-t160] invalid options are refused before the first try', async () => {
     const { attempts, work } = flaky(0);
     await assert.rejects(retryTool.run(work, { times: -1 }), {
       code: 'leyyo.util.retry.invalid-options',
@@ -306,7 +306,7 @@ describe('[1.5] run', () => {
     assert.deepEqual(attempts, []);
   });
 
-  test('[1.5.7] the waits of run are jittered with the given random (full by default, a share)', async () => {
+  test('[util-t161] the waits of run are jittered with the given random (full by default, a share)', async () => {
     const full = flaky(2);
     const heard: RetryAttempt[] = [];
     const result = retryTool.run(full.work, {
@@ -345,7 +345,7 @@ describe('[1.5] run', () => {
     );
   });
 
-  test('[1.5.8] a wait the server asks for is never jittered', async () => {
+  test('[util-t162] a wait the server asks for is never jittered', async () => {
     const asked = flaky(1, () => new FlakyError(3_000));
     const heard: RetryAttempt[] = [];
     const result = retryTool.run(asked.work, {
@@ -366,7 +366,7 @@ describe('[1.5] run', () => {
     );
   });
 
-  test('[1.5.9] an invalid jitter is refused before the first try', async () => {
+  test('[util-t163] an invalid jitter is refused before the first try', async () => {
     const { attempts, work } = flaky(0);
     await assert.rejects(retryTool.run(work, { times: 1, jitter: 2 }), {
       code: 'leyyo.util.retry.invalid-options',
@@ -374,7 +374,7 @@ describe('[1.5] run', () => {
     assert.deepEqual(attempts, []);
   });
 
-  test('[1.5.10] a wait the server asks for that is NaN or negative is ignored: the delay applies', async () => {
+  test('[util-t164] a wait the server asks for that is NaN or negative is ignored: the delay applies', async () => {
     const heard: { delayMs: number }[] = [];
     const asked = flaky(2, (attempt) => new FlakyError(attempt === 1 ? Number.NaN : -5));
     const result = retryTool.run(asked.work, {
@@ -392,7 +392,7 @@ describe('[1.5] run', () => {
     );
   });
 
-  test('[1.5.11] a signal aborted before the first try throws its reason at once, without a try', async () => {
+  test('[util-t165] a signal aborted before the first try throws its reason at once, without a try', async () => {
     const controller = new AbortController();
     const reason = new FlakyError(0);
     controller.abort(reason);
@@ -407,7 +407,7 @@ describe('[1.5] run', () => {
     assert.equal(work.mock.calls.length, 0);
   });
 
-  test('[1.5.12] a callback that throws never replaces the error of the work', async () => {
+  test('[util-t166] a callback that throws never replaces the error of the work', async () => {
     const failing = (): never => {
       throw new Error('callback');
     };
@@ -429,7 +429,7 @@ describe('[1.5] run', () => {
     assert.equal(tries.mock.calls.length, 3);
   });
 
-  test('[1.5.13] delayMs 0 stays 0 at any try; a wait is capped at the longest timer', () => {
+  test('[util-t167] delayMs 0 stays 0 at any try; a wait is capped at the longest timer', () => {
     assert.equal(retryTool.delayOf({ times: 2000, delayMs: 0, jitter: 'none' }, 1500), 0);
     assert.equal(
       retryTool.delayOf(
@@ -440,7 +440,7 @@ describe('[1.5] run', () => {
     );
   });
 
-  test('[1.5.14] a signal aborted during a try ends the tries before onRetry', async () => {
+  test('[util-t168] a signal aborted during a try ends the tries before onRetry', async () => {
     const controller = new AbortController();
     const onRetry = vi.fn();
     const error = new FlakyError(0);
@@ -458,12 +458,12 @@ describe('[1.5] run', () => {
   });
 });
 
-describe('[1.6] @Retryable', () => {
+describe('@Retryable', () => {
   class DownError extends BaseError {}
   class BadInputError extends BaseError {}
   const fast = { delayMs: 0, jitter: 'none' } as const;
 
-  test('[1.6.1] tries an async method again until it succeeds; only the errors of retryOn', async () => {
+  test('[util-t169] tries an async method again until it succeeds; only the errors of retryOn', async () => {
     class Stock {
       failures = 2;
       calls = 0;
@@ -494,7 +494,7 @@ describe('[1.6] @Retryable', () => {
     assert.equal(other.calls, 1);
   });
 
-  test('[1.6.2] wrong options fail as the class is defined; a method without a promise at its first call', async () => {
+  test('[util-t170] wrong options fail as the class is defined; a method without a promise at its first call', async () => {
     assert.equal(
       testTool.codeOf(() => Retryable({ times: -1 })),
       'leyyo.util.retry.invalid-options',

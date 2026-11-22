@@ -22,8 +22,8 @@ const CLASSES = {
   unavailable: 'unavailable',
 } as const;
 
-describe('[1.1] kinds of node-redis errors', () => {
-  test('[1.1.1] error replies by their prefix and class', () => {
+describe('kinds of node-redis errors', () => {
+  test('[util-t127] error replies by their prefix and class', () => {
     assert.equal(
       redisErrors.classOf(reply('WRONGPASS invalid password'), CLASSES),
       'authentication',
@@ -33,7 +33,7 @@ describe('[1.1] kinds of node-redis errors', () => {
     assert.equal(redisErrors.classOf(reply('ERR unknown index velo:bikes'), CLASSES), 'query');
   });
 
-  test('[1.1.2] a transaction is read by its first failed reply', () => {
+  test('[util-t128] a transaction is read by its first failed reply', () => {
     const failed = redisError('MultiErrorReply', 'transaction failed', {
       replies: ['OK', reply('OOM no room'), 'OK'],
     });
@@ -44,7 +44,7 @@ describe('[1.1] kinds of node-redis errors', () => {
     );
   });
 
-  test('[1.1.3] a lost connection and a command out of time', () => {
+  test('[util-t129] a lost connection and a command out of time', () => {
     assert.equal(
       redisErrors.classOf(redisError('ClientClosedError', 'closed'), CLASSES),
       'unavailable',
@@ -58,7 +58,7 @@ describe('[1.1] kinds of node-redis errors', () => {
     assert.equal(redisErrors.classOf(refused, CLASSES), 'unavailable');
   });
 
-  test('[1.1.4] anything else, and a kind the driver left out, give undefined', () => {
+  test('[util-t130] anything else, and a kind the driver left out, give undefined', () => {
     assert.equal(redisErrors.classOf('not an error', CLASSES), undefined);
     assert.equal(redisErrors.classOf(new Error('something else'), CLASSES), undefined);
     assert.equal(
@@ -67,7 +67,7 @@ describe('[1.1] kinds of node-redis errors', () => {
     );
   });
 
-  test('[1.1.5] a plain error with the prefix of a server reply is a refused command', () => {
+  test('[util-t131] a plain error with the prefix of a server reply is a refused command', () => {
     assert.equal(redisErrors.classOf(new Error('TSDB: invalid timestamp'), CLASSES), 'query');
     assert.equal(
       redisErrors.classOf(new Error('WRONGTYPE Operation against a key'), CLASSES),

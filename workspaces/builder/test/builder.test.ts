@@ -24,14 +24,14 @@ class Bus extends Auto {
   }
 }
 
-describe('[1.1] build', () => {
-  test('[1.1.1] fills a plain object', () => {
+describe('build', () => {
+  test('[util-t14] fills a plain object', () => {
     const person = builder.build<Person>().name('Alex').age(20).married(true).$finalize();
     assert.deepEqual(person, { name: 'Alex', age: 20, married: true });
     assert.equal(Object.getPrototypeOf(person), Object.prototype);
   });
 
-  test('[1.1.2] starts from defaults given as an object or as pairs', () => {
+  test('[util-t15] starts from defaults given as an object or as pairs', () => {
     assert.deepEqual(builder.build<Person>({ age: 50 }).name('Lena').$finalize(), {
       age: 50,
       name: 'Lena',
@@ -47,13 +47,13 @@ describe('[1.1] build', () => {
     });
   });
 
-  test('[1.1.3] does not change the defaults object', () => {
+  test('[util-t16] does not change the defaults object', () => {
     const defaults = { age: 1 };
     builder.build<Person>(defaults).age(2).$finalize();
     assert.deepEqual(defaults, { age: 1 });
   });
 
-  test('[1.1.4] fills an instance of a class', () => {
+  test('[util-t17] fills an instance of a class', () => {
     const auto = builder.build(Auto).brand('Toyota').year(2023).$finalize();
     assert.ok(auto instanceof Auto);
     assert.deepEqual(auto, Object.assign(new Auto(), { brand: 'Toyota', year: 2023 }));
@@ -61,7 +61,7 @@ describe('[1.1] build', () => {
     assert.partialDeepStrictEqual(ford, { brand: 'Ford', year: 2018 });
   });
 
-  test('[1.1.5] passes constructor arguments, or takes a given instance', () => {
+  test('[util-t18] passes constructor arguments, or takes a given instance', () => {
     const bus = builder.build(Bus, [2020, 40]).brand('MAN').$finalize();
     assert.ok(bus instanceof Bus);
     assert.partialDeepStrictEqual(bus, { brand: 'MAN', year: 2020, passengers: 40 });
@@ -71,8 +71,8 @@ describe('[1.1] build', () => {
   });
 });
 
-describe('[1.2] controls', () => {
-  test('[1.2.1] $setItem sees every setter, $callback the built value', () => {
+describe('controls', () => {
+  test('[util-t19] $setItem sees every setter, $callback the built value', () => {
     const items: [string, unknown][] = [];
     let built: Person | undefined;
     const person = builder
@@ -91,7 +91,7 @@ describe('[1.2] controls', () => {
     assert.equal(built, person);
   });
 
-  test('[1.2.2] a finalized chain cannot be used again', () => {
+  test('[util-t20] a finalized chain cannot be used again', () => {
     const chain = builder.build<Person>().name('a');
     chain.$finalize();
     assert.throws(() => chain.age(1), DeveloperError);
@@ -100,7 +100,7 @@ describe('[1.2] controls', () => {
     assert.throws(() => chain.$setItem(() => undefined), DeveloperError);
   });
 
-  test('[1.2.3] the value keeps no controls; a chain is not a thenable', async () => {
+  test('[util-t21] the value keeps no controls; a chain is not a thenable', async () => {
     const chain = builder.build<Person>().name('a');
     const value: unknown = await Promise.resolve(chain);
     assert.equal(value, chain);
@@ -109,7 +109,7 @@ describe('[1.2] controls', () => {
     assert.equal(String(Object.getOwnPropertySymbols(chain).length), '0');
   });
 
-  test('[1.2.4] toJSON, toString, valueOf, constructor and __proto__ are not setters', () => {
+  test('[util-t22] toJSON, toString, valueOf, constructor and __proto__ are not setters', () => {
     const chain = builder.build<Person>().name('a');
     assert.equal(Reflect.get(chain, 'toJSON'), undefined);
     assert.equal(JSON.stringify(chain), '{}');
@@ -127,8 +127,8 @@ describe('[1.2] controls', () => {
   });
 });
 
-describe('[1.3] retrieve', () => {
-  test('[1.3.1] finalizes the chain a lambda returns', () => {
+describe('retrieve', () => {
+  test('[util-t23] finalizes the chain a lambda returns', () => {
     const write = (chain: BuilderChain<Person>): BuilderChain<Person> => chain.name('Bo').age(3);
     assert.deepEqual(builder.retrieve<Person>(write), { name: 'Bo', age: 3 });
     assert.deepEqual(builder.retrieve<Person>(write, { married: true }), {
@@ -138,7 +138,7 @@ describe('[1.3] retrieve', () => {
     });
   });
 
-  test('[1.3.2] takes a value the lambda returns as it is', () => {
+  test('[util-t24] takes a value the lambda returns as it is', () => {
     const auto = builder.retrieve((chain) => chain.brand('Fiat').$finalize(), Auto, { year: 1990 });
     assert.ok(auto instanceof Auto);
     assert.partialDeepStrictEqual(auto, { brand: 'Fiat', year: 1990 });

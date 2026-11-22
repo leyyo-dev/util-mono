@@ -5,8 +5,8 @@ import { dateTool, DatePartItems, TimeUnitItems } from '@leyyo/util-date';
 
 const at = (iso: string): Date => new Date(iso);
 
-describe('[1.1] add and subtract', () => {
-  test('[1.1.1] every unit, in UTC', () => {
+describe('add and subtract', () => {
+  test('[util-t81] every unit, in UTC', () => {
     const base = '2026-01-31T10:20:30.400Z';
     assert.equal(dateTool.add(base, 1, 'year').toISOString(), '2027-01-31T10:20:30.400Z');
     assert.equal(dateTool.add(base, 1, 'quarter').toISOString(), '2026-04-30T10:20:30.400Z');
@@ -19,7 +19,7 @@ describe('[1.1] add and subtract', () => {
     assert.equal(dateTool.add(base, 600, 'millisecond').toISOString(), '2026-01-31T10:20:31.000Z');
   });
 
-  test('[1.1.2] subtract goes back; inputs may be dates, numbers or texts', () => {
+  test('[util-t82] subtract goes back; inputs may be dates, numbers or texts', () => {
     const date = at('2026-03-31T00:00:00.000Z');
     assert.equal(dateTool.subtract(date, 1, 'month').toISOString(), '2026-02-28T00:00:00.000Z');
     assert.equal(
@@ -30,10 +30,10 @@ describe('[1.1] add and subtract', () => {
   });
 });
 
-describe('[1.2] start and end of a unit', () => {
+describe('start and end of a unit', () => {
   const date = '2026-05-14T15:42:17.123Z';
 
-  test('[1.2.1] startOf', () => {
+  test('[util-t83] startOf', () => {
     assert.equal(dateTool.startOf(date, 'year').toISOString(), '2026-01-01T00:00:00.000Z');
     assert.equal(dateTool.startOf(date, 'quarter').toISOString(), '2026-04-01T00:00:00.000Z');
     assert.equal(dateTool.startOf(date, 'month').toISOString(), '2026-05-01T00:00:00.000Z');
@@ -45,7 +45,7 @@ describe('[1.2] start and end of a unit', () => {
     assert.equal(dateTool.startOf(date, 'millisecond').toISOString(), date);
   });
 
-  test('[1.2.2] endOf', () => {
+  test('[util-t84] endOf', () => {
     assert.equal(dateTool.endOf(date, 'year').toISOString(), '2026-12-31T23:59:59.999Z');
     assert.equal(dateTool.endOf(date, 'quarter').toISOString(), '2026-06-30T23:59:59.999Z');
     assert.equal(dateTool.endOf(date, 'week').toISOString(), '2026-05-17T23:59:59.999Z');
@@ -54,8 +54,8 @@ describe('[1.2] start and end of a unit', () => {
   });
 });
 
-describe('[1.3] parts', () => {
-  test('[1.3.1] every part of a date', () => {
+describe('parts', () => {
+  test('[util-t85] every part of a date', () => {
     const date = '2026-05-14T15:42:17.123Z'; // a Thursday
     const parts = Object.fromEntries(DatePartItems.map((p) => [p, dateTool.part(date, p)]));
     assert.deepEqual(parts, {
@@ -75,16 +75,16 @@ describe('[1.3] parts', () => {
     });
   });
 
-  test('[1.3.2] ISO weeks and Sunday at the edges of a year', () => {
+  test('[util-t86] ISO weeks and Sunday at the edges of a year', () => {
     assert.equal(dateTool.part('2027-01-01T00:00:00Z', 'week'), 53);
     assert.equal(dateTool.part('2026-05-17T00:00:00Z', 'day-of-week'), 7);
   });
 });
 
-describe('[1.4] relative times', () => {
+describe('relative times', () => {
   const from = '2026-05-14T15:42:17.123Z';
 
-  test('[1.4.1] resolve with and without an edge', () => {
+  test('[util-t87] resolve with and without an edge', () => {
     assert.equal(
       dateTool.resolve({ amount: -7, unit: 'day' }, from).toISOString(),
       '2026-05-07T15:42:17.123Z',
@@ -99,7 +99,7 @@ describe('[1.4] relative times', () => {
     );
   });
 
-  test('[1.4.2] isAfter and isBefore', () => {
+  test('[util-t88] isAfter and isBefore', () => {
     const lastWeek = { amount: -7, unit: 'day' } as const;
     assert.equal(dateTool.isAfter('2026-05-10T00:00:00Z', lastWeek, from), true);
     assert.equal(dateTool.isBefore('2026-05-01T00:00:00Z', lastWeek, from), true);
@@ -108,8 +108,8 @@ describe('[1.4] relative times', () => {
   });
 });
 
-describe('[1.5] developer errors', () => {
-  test('[1.5.1] dates that cannot be read', () => {
+describe('developer errors', () => {
+  test('[util-t89] dates that cannot be read', () => {
     assert.equal(
       testTool.codeOf(() => dateTool.add('not a date', 1, 'day')),
       'leyyo.util.date.invalid-date',
@@ -120,7 +120,7 @@ describe('[1.5] developer errors', () => {
     );
   });
 
-  test('[1.5.2] amounts, units and parts', () => {
+  test('[util-t90] amounts, units and parts', () => {
     assert.equal(
       testTool.codeOf(() => dateTool.add(0, 1.5, 'day')),
       'leyyo.util.date.invalid-amount',
@@ -136,7 +136,7 @@ describe('[1.5] developer errors', () => {
     assert.equal(TimeUnitItems.length, 9);
   });
 
-  test('[1.5.3] a move past the range of a Date', () => {
+  test('[util-t91] a move past the range of a Date', () => {
     assert.equal(
       testTool.codeOf(() => dateTool.add('2026-01-01T00:00:00Z', 300_000, 'year')),
       'leyyo.util.date.out-of-range',
@@ -144,8 +144,8 @@ describe('[1.5] developer errors', () => {
   });
 });
 
-describe('[1.6] time zone of the process', () => {
-  test('[1.6.1] ISO texts without an offset are UTC; every part is read in UTC', () => {
+describe('time zone of the process', () => {
+  test('[util-t92] ISO texts without an offset are UTC; every part is read in UTC', () => {
     vi.stubEnv('TZ', 'Asia/Kolkata');
     onTestFinished(() => {
       vi.unstubAllEnvs();

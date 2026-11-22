@@ -19,8 +19,8 @@ afterEach(() => {
   circuits.$testReset();
 });
 
-describe('[1.1] a circuit', () => {
-  test('[1.1.1] opens when the share of failures reaches the rate, then fails calls at once', async () => {
+describe('a circuit', () => {
+  test('[util-t27] opens when the share of failures reaches the rate, then fails calls at once', async () => {
     const circuit = circuits.of('c1', { windowSize: 4, minimumCalls: 4, failureRate: 0.5 });
     await circuit.run(pass);
     await circuit.run(pass);
@@ -40,7 +40,7 @@ describe('[1.1] a circuit', () => {
     assert.equal(isRun, false);
   });
 
-  test('[1.1.2] after openMs a few trial calls close it again, or open it again', async () => {
+  test('[util-t28] after openMs a few trial calls close it again, or open it again', async () => {
     const options = { windowSize: 2, minimumCalls: 2, openMs: 1000, halfOpenCalls: 2 };
     const circuit = circuits.of('c2', options);
     await assert.rejects(circuit.run(fail));
@@ -59,7 +59,7 @@ describe('[1.1] a circuit', () => {
     assert.equal(circuit.state, 'open');
   });
 
-  test('[1.1.3] only the errors of failOn count; wrong options are a developer error', async () => {
+  test('[util-t29] only the errors of failOn count; wrong options are a developer error', async () => {
     const circuit = circuits.of('c3', { windowSize: 2, minimumCalls: 2, failOn: [DownError] });
     for (let i = 0; i < 3; i++) {
       await assert.rejects(circuit.run(() => Promise.reject(new BadInputError('bad'))));
@@ -76,8 +76,8 @@ describe('[1.1] a circuit', () => {
   });
 });
 
-describe('[1.2] @CircuitBreaker', () => {
-  test('[1.2.1] guards an async method; the circuit is named after the class and the method', async () => {
+describe('@CircuitBreaker', () => {
+  test('[util-t30] guards an async method; the circuit is named after the class and the method', async () => {
     class Stock {
       calls = 0;
       @CircuitBreaker({ windowSize: 2, minimumCalls: 2 }) async reserve(): Promise<void> {
@@ -94,7 +94,7 @@ describe('[1.2] @CircuitBreaker', () => {
     assert.equal(circuits.of('Stock.reserve').state, 'open');
   });
 
-  test('[1.2.2] a method that returns no promise fails at its first call', async () => {
+  test('[util-t31] a method that returns no promise fails at its first call', async () => {
     class Sync {
       @CircuitBreaker() now(): string {
         return 'now';

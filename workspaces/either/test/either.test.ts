@@ -3,8 +3,8 @@ import { strict as assert } from 'node:assert';
 import { DeveloperError } from '@leyyo/core';
 import { Either } from '@leyyo/util-either';
 
-describe('[1.1] Either', () => {
-  test('[1.1.1] first holds the first choice', () => {
+describe('Either', () => {
+  test('[util-t96] first holds the first choice', () => {
     const either = Either.first<number, Error>(7);
     assert.equal(either.status, 'first');
     assert.equal(either.isFirst, true);
@@ -14,7 +14,7 @@ describe('[1.1] Either', () => {
     assert.deepEqual(either.fold(), { status: 'first', first: 7 });
   });
 
-  test('[1.1.2] second holds the second choice', () => {
+  test('[util-t97] second holds the second choice', () => {
     const error = new DeveloperError('test.either.failed');
     const either = Either.second<DeveloperError, number>(error);
     assert.equal(either.status, 'second');
@@ -25,7 +25,7 @@ describe('[1.1] Either', () => {
     assert.deepEqual(either.fold(), { status: 'second', second: error });
   });
 
-  test('[1.1.3] an undefined choice is still that choice', () => {
+  test('[util-t98] an undefined choice is still that choice', () => {
     const either = Either.first(undefined);
     assert.equal(either.isFirst, true);
     assert.deepEqual(either.fold(), { status: 'first', first: undefined });

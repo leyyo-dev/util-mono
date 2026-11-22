@@ -27,8 +27,8 @@ const nativeFail = (): number => {
   throw new RangeError('third party');
 };
 
-describe('[1.1] swallow', () => {
-  test('[1.1.1] answers the callback, or the fallback and logs the error', () => {
+describe('swallow', () => {
+  test('[util-t101] answers the callback, or the fallback and logs the error', () => {
     const lines = logger.$testCapture();
     assert.equal(
       enveloper.swallow(() => 5),
@@ -45,7 +45,7 @@ describe('[1.1] swallow', () => {
     });
   });
 
-  test('[1.1.2] async, and without a log when the call or the enveloper says so', async () => {
+  test('[util-t102] async, and without a log when the call or the enveloper says so', async () => {
     const lines = logger.$testCapture();
     assert.equal(await enveloper.swallowAsync(() => Promise.resolve(5)), 5);
     assert.equal(await enveloper.swallowAsync(failAsync, { fallback: 1, log: false }), 1);
@@ -58,7 +58,7 @@ describe('[1.1] swallow', () => {
     );
   });
 
-  test('[1.1.3] ignored errors are never logged', () => {
+  test('[util-t103] ignored errors are never logged', () => {
     const lines = logger.$testCapture();
     enveloper.configure({ ignored: [ConflictError] });
     assert.equal(enveloper.swallow(fail, { fallback: 0 }), 0);
@@ -66,8 +66,8 @@ describe('[1.1] swallow', () => {
   });
 });
 
-describe('[1.2] handle', () => {
-  test('[1.2.1] answers onError when the callback fails, the fallback when onError fails too', () => {
+describe('handle', () => {
+  test('[util-t104] answers onError when the callback fails, the fallback when onError fails too', () => {
     logger.$testCapture();
     assert.equal(
       enveloper.handle(
@@ -83,7 +83,7 @@ describe('[1.2] handle', () => {
     assert.equal(enveloper.handle(fail, fail, { fallback: 9 }), 9);
   });
 
-  test('[1.2.2] async, with an onError that answers a promise', async () => {
+  test('[util-t105] async, with an onError that answers a promise', async () => {
     logger.$testCapture();
     assert.equal(
       await enveloper.handleAsync(
@@ -97,8 +97,8 @@ describe('[1.2] handle', () => {
   });
 });
 
-describe('[1.3] ignore', () => {
-  test('[1.3.1] drops the answer and the error', async () => {
+describe('ignore', () => {
+  test('[util-t106] drops the answer and the error', async () => {
     const lines = logger.$testCapture();
     enveloper.ignore(fail);
     await assert.doesNotReject(enveloper.ignoreAsync(failAsync, { log: false }));
@@ -109,8 +109,8 @@ describe('[1.3] ignore', () => {
   });
 });
 
-describe('[1.4] propagate', () => {
-  test('[1.4.1] the fallback for ignored errors, known errors as they are', () => {
+describe('propagate', () => {
+  test('[util-t107] the fallback for ignored errors, known errors as they are', () => {
     enveloper.configure({ ignored: [NotFoundError], known: [ConflictError] });
     assert.equal(
       enveloper.propagate(() => 1),
@@ -130,7 +130,7 @@ describe('[1.4] propagate', () => {
     }, ConflictError);
   });
 
-  test('[1.4.2] other errors are cast to a BaseError, or mapped by onOther', () => {
+  test('[util-t108] other errors are cast to a BaseError, or mapped by onOther', () => {
     const thrown = testTool.errorOf(() => enveloper.propagate(nativeFail));
     assert.ok(thrown instanceof BaseError);
     assert.ok(thrown.stack?.includes('third party'));
@@ -146,7 +146,7 @@ describe('[1.4] propagate', () => {
     }, ServiceUnavailableError);
   });
 
-  test('[1.4.3] async, with an async onOther; a sync propagate refuses one', async () => {
+  test('[util-t109] async, with an async onOther; a sync propagate refuses one', async () => {
     enveloper.configure({ ignored: [NotFoundError] });
     assert.equal(
       await enveloper.propagateAsync(() => Promise.reject(new NotFoundError()), { fallback: 4 }),
@@ -169,8 +169,8 @@ describe('[1.4] propagate', () => {
   });
 });
 
-describe('[1.5] either', () => {
-  test('[1.5.1] the answer as the first choice, the error cast as the second', async () => {
+describe('either', () => {
+  test('[util-t110] the answer as the first choice, the error cast as the second', async () => {
     assert.equal(enveloper.either(() => 1).first, 1);
     const failed = enveloper.either(nativeFail);
     assert.equal(failed.isSecond, true);
@@ -180,8 +180,8 @@ describe('[1.5] either', () => {
   });
 });
 
-describe('[1.6] settings', () => {
-  test('[1.6.1] fork copies the settings; configure changes only the given ones', () => {
+describe('settings', () => {
+  test('[util-t111] fork copies the settings; configure changes only the given ones', () => {
     enveloper.configure({ known: [ConflictError] });
     const quiet = enveloper.fork({ log: false });
     assert.equal(quiet.options.log, false);
@@ -192,7 +192,7 @@ describe('[1.6] settings', () => {
     assert.equal(enveloper.fork().options.log, false);
   });
 
-  test('[1.6.2] a callback that is not a function is a developer error', () => {
+  test('[util-t112] a callback that is not a function is a developer error', () => {
     const notFunction = 'x' as unknown as () => number;
     const thrown = testTool.errorOf(() => enveloper.swallow(notFunction));
     assert.equal((thrown as DeveloperError).code, 'leyyo.util.enveloper.not-function');
@@ -207,8 +207,8 @@ describe('[1.6] settings', () => {
   });
 });
 
-describe('[1.7] callbacks that return a promise', () => {
-  test('[1.7.1] swallow, handle and ignore catch the rejection; either refuses the callback', async () => {
+describe('callbacks that return a promise', () => {
+  test('[util-t113] swallow, handle and ignore catch the rejection; either refuses the callback', async () => {
     const lines = logger.$testCapture();
     const rejecting = (): Promise<number> => Promise.reject(new ConflictError('taken'));
     assert.equal(await enveloper.swallow(rejecting, { fallback: Promise.resolve(3) }), 3);
@@ -222,7 +222,7 @@ describe('[1.7] callbacks that return a promise', () => {
     const thrown = testTool.errorOf(() => enveloper.either(rejecting));
     assert.equal((thrown as DeveloperError).code, 'leyyo.util.enveloper.async-callback');
   });
-  test('[1.7.2] a sync propagate refuses an async onOther without leaving its rejection unhandled', async () => {
+  test('[util-t114] a sync propagate refuses an async onOther without leaving its rejection unhandled', async () => {
     const thrown = testTool.errorOf(() =>
       enveloper.propagate(nativeFail, {
         onOther: (e) => Promise.reject(BaseError.from(e)),

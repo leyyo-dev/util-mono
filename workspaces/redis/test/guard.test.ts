@@ -4,8 +4,8 @@ import { packageGuard, type DeveloperError } from '@leyyo/core';
 import { testTool } from '@leyyo/core/testing';
 import '@leyyo/util-redis';
 
-describe('[2.1] one copy per process', () => {
-  test('[2.1.1] the key is set on globalThis under the shared symbol', () => {
+describe('one copy per process', () => {
+  test('[util-t125] the key is set on globalThis under the shared symbol', () => {
     assert.equal(
       (globalThis as Record<symbol, unknown>)[Symbol.for('@leyyo/util-redis/registry')],
       true,
@@ -13,7 +13,7 @@ describe('[2.1] one copy per process', () => {
     assert.equal(packageGuard.has('@leyyo/util-redis'), true);
   });
 
-  test('[2.1.2] importing the package again throws a duplicate-package error with its name', async () => {
+  test('[util-t126] importing the package again throws a duplicate-package error with its name', async () => {
     vi.resetModules();
     packageGuard.$testReset('@leyyo/core');
     const error = await testTool.rejectionOf(import('@leyyo/util-redis'));
