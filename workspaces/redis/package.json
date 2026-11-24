@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-redis",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "The errors of node-redis classified once for the Leyyo platform: authentication, quota, query, timeout or a lost connection",
   "keywords": [
     "leyyo",
@@ -10,13 +10,13 @@
     "x-be-component",
     "x-mr-child"
   ],
-  "homepage": "https://github.com/leyyonet/util-mono#readme",
+  "homepage": "https://github.com/leyyo-dev/util-mono#readme",
   "bugs": {
-    "url": "https://github.com/leyyonet/util-mono/issues"
+    "url": "https://github.com/leyyo-dev/util-mono/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/leyyonet/util-mono.git",
+    "url": "git+https://github.com/leyyo-dev/util-mono.git",
     "directory": "workspaces/redis"
   },
   "license": "ISC",

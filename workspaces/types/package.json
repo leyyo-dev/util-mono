@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-types",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "description": "Utility types of the Leyyo platform, for Node.js and front ends alike: object keys by type, exclusive choices, JSON values, key cases and lazy values",
   "keywords": [
     "leyyo",
@@ -10,13 +10,13 @@
     "x-js-component",
     "x-mr-child"
   ],
-  "homepage": "https://github.com/leyyonet/util-mono#readme",
+  "homepage": "https://github.com/leyyo-dev/util-mono#readme",
   "bugs": {
-    "url": "https://github.com/leyyonet/util-mono/issues"
+    "url": "https://github.com/leyyo-dev/util-mono/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/leyyonet/util-mono.git",
+    "url": "git+https://github.com/leyyo-dev/util-mono.git",
     "directory": "workspaces/types"
   },
   "license": "ISC",

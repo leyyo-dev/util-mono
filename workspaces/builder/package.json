@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-builder",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "description": "A fluent builder of the Leyyo platform for Node.js, for classes and interfaces",
   "keywords": [
     "leyyo",
@@ -10,13 +10,13 @@
     "x-be-component",
     "x-mr-child"
   ],
-  "homepage": "https://github.com/leyyonet/util-mono#readme",
+  "homepage": "https://github.com/leyyo-dev/util-mono#readme",
   "bugs": {
-    "url": "https://github.com/leyyonet/util-mono/issues"
+    "url": "https://github.com/leyyo-dev/util-mono/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/leyyonet/util-mono.git",
+    "url": "git+https://github.com/leyyo-dev/util-mono.git",
     "directory": "workspaces/builder"
   },
   "license": "ISC",
