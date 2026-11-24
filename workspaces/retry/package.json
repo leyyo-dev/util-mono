@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-retry",
-  "version": "2.0.7",
+  "version": "2.0.8",
   "description": "Retries of the Leyyo platform for Node.js: tries again with a doubling wait, a wait the server asks for (Retry-After), abortable waits",
   "keywords": [
     "leyyo",

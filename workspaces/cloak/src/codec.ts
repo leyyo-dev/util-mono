@@ -109,14 +109,18 @@ export class CloakCodecImpl implements CloakCodec {
       value = BigInt(id);
     }
     if (value === undefined || value < 0n || value >= this._limit) {
-      throw new DeveloperError('leyyo.util.cloak.invalid-id', {
-        kind: this.kind,
-        type: typeof id,
-        hint: this._isUuid
-          ? 'A uuid cloak writes non-negative integer ids below 2^128, given as a safe integer number or a bigint.'
-          : `A cloak writes non-negative integer ids below ${String(this.base)}^${String(MAX_TEXT_LENGTH)} (at most ${String(MAX_TEXT_LENGTH)} characters, what decode reads), given as a safe integer number or a bigint.`,
-        fix: 'Pass the id as it is stored, e.g. codec.encode(order.id); an id above Number.MAX_SAFE_INTEGER goes in as a bigint: codec.encode(BigInt(row.id)).',
-      });
+      throw new DeveloperError(
+        'leyyo.util.cloak.invalid-id',
+        `A ${this.kind} cloak cannot write the id: it is no non-negative integer in its range`,
+        {
+          kind: this.kind,
+          type: typeof id,
+          hint: this._isUuid
+            ? 'A uuid cloak writes non-negative integer ids below 2^128, given as a safe integer number or a bigint.'
+            : `A cloak writes non-negative integer ids below ${String(this.base)}^${String(MAX_TEXT_LENGTH)} (at most ${String(MAX_TEXT_LENGTH)} characters, what decode reads), given as a safe integer number or a bigint.`,
+          fix: 'Pass the id as it is stored, e.g. codec.encode(order.id); an id above Number.MAX_SAFE_INTEGER goes in as a bigint: codec.encode(BigInt(row.id)).',
+        },
+      );
     }
     return value;
   }

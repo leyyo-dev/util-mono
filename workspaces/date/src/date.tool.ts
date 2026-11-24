@@ -124,7 +124,7 @@ class DateToolImpl implements DateTool {
 
   part(date: DateInput, part: DatePart): number {
     if (!(DatePartItems as readonly string[]).includes(part)) {
-      throw new DeveloperError('leyyo.util.date.invalid-part', {
+      throw new DeveloperError('leyyo.util.date.invalid-part', `Unknown date part: ${part}`, {
         part,
         hint: `dateTool.part reads one of the parts ${DatePartItems.join(', ')}.`,
         fix: `Pass one of them, e.g. dateTool.part(date, '${DatePartItems[0]}').`,
@@ -154,12 +154,16 @@ class DateToolImpl implements DateTool {
   private _shift(date: DateInput, amount: number, unit: TimeUnit): Date {
     const shifted = this._plain(ADD[this._checkUnit(unit)](this._read(date), amount, IN_UTC));
     if (Number.isNaN(shifted.getTime())) {
-      throw new DeveloperError('leyyo.util.date.out-of-range', {
-        amount,
-        unit,
-        hint: 'A Date holds times up to 100,000,000 days before or after 1970; the move went past them.',
-        fix: "Keep the amount small enough for the answer to stay a valid date, e.g. dateTool.add(date, 10, 'year'); check an amount from outside before passing it.",
-      });
+      throw new DeveloperError(
+        'leyyo.util.date.out-of-range',
+        `Moving a date by ${String(amount)} ${unit} goes past the range of a Date`,
+        {
+          amount,
+          unit,
+          hint: 'A Date holds times up to 100,000,000 days before or after 1970; the move went past them.',
+          fix: "Keep the amount small enough for the answer to stay a valid date, e.g. dateTool.add(date, 10, 'year'); check an amount from outside before passing it.",
+        },
+      );
     }
     return shifted;
   }
@@ -178,11 +182,15 @@ class DateToolImpl implements DateTool {
           ? new Date(date)
           : undefined;
     if (value === undefined || Number.isNaN(value.getTime())) {
-      throw new DeveloperError('leyyo.util.date.invalid-date', {
-        type: typeof date,
-        hint: 'A date is a Date, milliseconds since the epoch or a text new Date reads (ISO 8601), and it must be a valid time.',
-        fix: "Pass a valid Date, a number or an ISO 8601 text, e.g. dateTool.add('2026-01-31T00:00:00Z', 1, 'month'); check a value from outside before passing it.",
-      });
+      throw new DeveloperError(
+        'leyyo.util.date.invalid-date',
+        `Not a valid date: a ${typeof date} that cannot be read as a time`,
+        {
+          type: typeof date,
+          hint: 'A date is a Date, milliseconds since the epoch or a text new Date reads (ISO 8601), and it must be a valid time.',
+          fix: "Pass a valid Date, a number or an ISO 8601 text, e.g. dateTool.add('2026-01-31T00:00:00Z', 1, 'month'); check a value from outside before passing it.",
+        },
+      );
     }
     return value;
   }
@@ -194,18 +202,22 @@ class DateToolImpl implements DateTool {
 
   private _checkAmount(amount: number): number {
     if (!Number.isSafeInteger(amount)) {
-      throw new DeveloperError('leyyo.util.date.invalid-amount', {
-        amount,
-        hint: 'Dates move by whole units, so the amount is a safe integer (negative goes back).',
-        fix: "Pass a whole number, e.g. dateTool.add(date, -2, 'day'); for part of a unit use a smaller unit (90 minutes, not 1.5 hours).",
-      });
+      throw new DeveloperError(
+        'leyyo.util.date.invalid-amount',
+        `A date moves by a whole number of units: ${String(amount)}`,
+        {
+          amount,
+          hint: 'Dates move by whole units, so the amount is a safe integer (negative goes back).',
+          fix: "Pass a whole number, e.g. dateTool.add(date, -2, 'day'); for part of a unit use a smaller unit (90 minutes, not 1.5 hours).",
+        },
+      );
     }
     return amount;
   }
 
   private _checkUnit(unit: TimeUnit): TimeUnit {
     if (!(TimeUnitItems as readonly string[]).includes(unit)) {
-      throw new DeveloperError('leyyo.util.date.invalid-unit', {
+      throw new DeveloperError('leyyo.util.date.invalid-unit', `Unknown time unit: ${unit}`, {
         unit,
         hint: `Dates move by the units ${TimeUnitItems.join(', ')}.`,
         fix: "Pass one of them, e.g. dateTool.add(date, 1, 'day').",

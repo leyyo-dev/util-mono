@@ -2,7 +2,7 @@ import { describe, test } from 'vitest';
 import { strict as assert } from 'node:assert';
 import { DeveloperError, Fqn } from '@leyyo/core';
 import { testTool } from '@leyyo/core/testing';
-import { RemoteService, remoteServices } from '@leyyo/util-remote';
+import { RemoteService, remoteServices, type RemoteServiceOptions } from '@leyyo/util-remote';
 
 describe('a remote service', () => {
   test('[util-t134] holds its options under the FQN of its class', () => {
@@ -60,6 +60,24 @@ describe('options', () => {
       });
       assert.ok(error instanceof DeveloperError);
       assert.equal(error.code, 'leyyo.util.remote.invalid-options');
+    }
+  });
+
+  test('[util-t187] each wrong option is raised with its own name and a message about it', () => {
+    const cases: [RemoteServiceOptions, string][] = [
+      [{ timeoutMs: 0 }, 'timeoutMs'],
+      [{ remote: 'Stock_Service' }, 'remote'],
+      [{ baseUrl: 42 as unknown as string }, 'baseUrl'],
+      [{ token: 'secret' as unknown as () => string }, 'token'],
+    ];
+    for (const [options, option] of cases) {
+      const error = testTool.errorOf(() => {
+        remoteServices.check(options);
+      });
+      assert.ok(error instanceof DeveloperError);
+      assert.equal(error.code, 'leyyo.util.remote.invalid-options');
+      assert.equal(error.params['option'], option);
+      assert.ok(error.message.startsWith(`${option} of @RemoteService must be`), error.message);
     }
   });
 

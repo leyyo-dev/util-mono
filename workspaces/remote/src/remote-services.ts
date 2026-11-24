@@ -38,21 +38,53 @@ class RemoteServicesImpl implements RemoteServices {
 
   check(options: RemoteServiceOptions): void {
     const { timeoutMs, remote, baseUrl, token } = options;
-    const problem =
-      timeoutMs !== undefined && !(Number.isInteger(timeoutMs) && timeoutMs > 0)
-        ? `timeoutMs must be a whole number of milliseconds above 0: ${String(timeoutMs)}`
-        : remote !== undefined && !REMOTE_PATTERN.test(remote)
-          ? `remote must be lowercase kebab-case: ${remote}`
-          : baseUrl !== undefined && typeof baseUrl !== 'string' && typeof baseUrl !== 'function'
-            ? 'baseUrl must be a string or a function that reads it from the config'
-            : token !== undefined && typeof token !== 'function'
-              ? 'token must be a function that gives the token'
-              : undefined;
-    if (problem !== undefined) {
-      throw new DeveloperError('leyyo.util.remote.invalid-options', problem, {
-        hint: 'The options of @RemoteService are read by every client of the service.',
-        fix: "Fix the option: @RemoteService({ baseUrl: () => config.get(XConfig).baseUrl, remote: 'stock-service', timeoutMs: 3000 })",
-      });
+    if (timeoutMs !== undefined && !(Number.isInteger(timeoutMs) && timeoutMs > 0)) {
+      throw new DeveloperError(
+        'leyyo.util.remote.invalid-options',
+        `timeoutMs of @RemoteService must be a whole number of milliseconds above 0: ${String(timeoutMs)}`,
+        {
+          option: 'timeoutMs',
+          value: timeoutMs,
+          hint: 'timeoutMs is how long every client of the service waits for an answer; 0, a fraction or a negative number cannot be waited for.',
+          fix: "Give a whole number of milliseconds, e.g. @RemoteService({ baseUrl: () => config.get(XConfig).baseUrl, timeoutMs: 3000 }), or leave it out for the transport's default.",
+        },
+      );
+    }
+    if (remote !== undefined && !REMOTE_PATTERN.test(remote)) {
+      throw new DeveloperError(
+        'leyyo.util.remote.invalid-options',
+        `remote of @RemoteService must be lowercase kebab-case: ${remote}`,
+        {
+          option: 'remote',
+          value: remote,
+          hint: 'remote is the name of the service on the hub and the remote of its call endpoints, written like the names of services.',
+          fix: "Write it in lowercase kebab-case, e.g. @RemoteService({ remote: 'stock-service', baseUrl: () => config.get(XConfig).baseUrl }).",
+        },
+      );
+    }
+    if (baseUrl !== undefined && typeof baseUrl !== 'string' && typeof baseUrl !== 'function') {
+      throw new DeveloperError(
+        'leyyo.util.remote.invalid-options',
+        `baseUrl of @RemoteService must be a string or a function, not a ${typeof baseUrl}`,
+        {
+          option: 'baseUrl',
+          type: typeof baseUrl,
+          hint: 'baseUrl is where every client of the service sends its calls; it differs per environment, so it is read from the config.',
+          fix: 'Pass a function that reads it from the config: @RemoteService({ baseUrl: () => config.get(XConfig).baseUrl }).',
+        },
+      );
+    }
+    if (token !== undefined && typeof token !== 'function') {
+      throw new DeveloperError(
+        'leyyo.util.remote.invalid-options',
+        `token of @RemoteService must be a function that gives the token, not a ${typeof token}`,
+        {
+          option: 'token',
+          type: typeof token,
+          hint: 'A token expires and is renewed, so the client asks for it on every call; a fixed value would also put a secret into the code.',
+          fix: 'Pass a function that gives the current token, e.g. @RemoteService({ token: oidcClientCredentials({ ... }) }).',
+        },
+      );
     }
     if (options.retry !== undefined) {
       retryTool.check(options.retry);

@@ -24,12 +24,16 @@ class RetryToolImpl implements RetryTool {
         continue;
       }
       if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) {
-        throw new DeveloperError('leyyo.util.retry.invalid-options', {
-          option,
-          value,
-          hint: `${option} of a retry is a whole number of 0 or more: times counts the tries after the first one, delayMs and maxDelayMs are milliseconds.`,
-          fix: `Give ${option} as a whole number, e.g. retryTool.run(work, { times: 3, delayMs: 200, maxDelayMs: 5_000 }).`,
-        });
+        throw new DeveloperError(
+          'leyyo.util.retry.invalid-options',
+          `${option} of a retry must be a whole number of 0 or more: ${String(value)}`,
+          {
+            option,
+            value,
+            hint: `${option} of a retry is a whole number of 0 or more: times counts the tries after the first one, delayMs and maxDelayMs are milliseconds.`,
+            fix: `Give ${option} as a whole number, e.g. retryTool.run(work, { times: 3, delayMs: 200, maxDelayMs: 5_000 }).`,
+          },
+        );
       }
     }
     const jitter = options.jitter;
@@ -39,12 +43,16 @@ class RetryToolImpl implements RetryTool {
       jitter !== 'none' &&
       (typeof jitter !== 'number' || !(jitter >= 0 && jitter <= 1))
     ) {
-      throw new DeveloperError('leyyo.util.retry.invalid-options', {
-        option: 'jitter',
-        value: jitter,
-        hint: "jitter of a retry is 'full' (a random wait up to the delay), 'none' (the delay as it is) or a number from 0 to 1 (the delay ± that share of it).",
-        fix: "Give jitter as 'full', 'none' or a share such as 0.2, e.g. retryTool.run(work, { times: 3, jitter: 0.2 }).",
-      });
+      throw new DeveloperError(
+        'leyyo.util.retry.invalid-options',
+        `jitter of a retry must be 'full', 'none' or a number from 0 to 1: ${String(jitter)}`,
+        {
+          option: 'jitter',
+          value: jitter,
+          hint: "jitter of a retry is 'full' (a random wait up to the delay), 'none' (the delay as it is) or a number from 0 to 1 (the delay ± that share of it).",
+          fix: "Give jitter as 'full', 'none' or a share such as 0.2, e.g. retryTool.run(work, { times: 3, jitter: 0.2 }).",
+        },
+      );
     }
   }
 
