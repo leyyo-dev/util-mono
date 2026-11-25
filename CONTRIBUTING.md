@@ -41,7 +41,7 @@ standard TC39 decorators, `@leyyo/core` imported first.
   only what is its own (which errors retry, where the server's wait comes from, its own limits)
   and runs its tries with `retryTool.run`. The areas run on it (http-mono, broker-mono,
   queue-mono, sql-mono, pubsub-mono, mqtt-mono, websocket-mono, document-mono's DynamoDB,
-  entity-mono's outbox, saga-mono, scheduler-mono, security-mono's JWT); a new retry loop of an
+  entity-mono's outbox, flow-mono's sagas, scheduler-mono, security-mono's JWT); a new retry loop of an
   area is written on it, never on its own.
 
 ## Tests
