@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-redis",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "The errors of node-redis classified once for the Leyyo platform: authentication, quota, query, timeout or a lost connection",
   "keywords": [
     "leyyo",
@@ -35,7 +35,7 @@
     "dist"
   ],
   "engines": {
-    "node": ">=26"
+    "node": ">=24"
   },
   "scripts": {
     "build": "rimraf dist && tsc -p tsconfig.build.json && node -e \"const fs=require('node:fs');fs.existsSync('src/assets')&&fs.cpSync('src/assets','dist/assets',{recursive:true})\" && leyyo-build manifest",
