@@ -105,6 +105,10 @@ export interface Enveloper {
    * The callback's answer. When it throws: the fallback for an ignored error, the error itself
    * for a known one, otherwise the error that `onOther` makes of it. Nothing is logged; the error
    * is logged where it is handled.
+   * @throws {DeveloperError} `leyyo.util.enveloper.not-function` when the callback or the
+   * `onOther` of the call is not a function (checked before the callback runs);
+   * `leyyo.util.enveloper.async-on-other` when the `onOther` of a sync `propagate` returns a
+   * promise or another thenable.
    */
   propagate<T>(callback: () => T, options: PropagateOptions<T> & { readonly fallback: T }): T;
   /** {@inheritDoc Enveloper.(propagate:1)} */

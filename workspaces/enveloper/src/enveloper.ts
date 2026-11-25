@@ -112,6 +112,8 @@ class EnveloperImpl implements Enveloper {
 
   propagate<T>(callback: () => T, options: PropagateOptions<T> = {}): T | undefined {
     this._checkFunction('propagate', 'callback', callback);
+    const onOther = options.onOther ?? this._options.onOther;
+    this._checkFunction('propagate', 'onOther', onOther);
     try {
       return callback();
     } catch (e) {
@@ -121,8 +123,8 @@ class EnveloperImpl implements Enveloper {
       if (this._isOf(e, this._options.known)) {
         throw e;
       }
-      const mapped = (options.onOther ?? this._options.onOther)(e);
-      if (mapped instanceof Promise) {
+      const mapped = onOther(e);
+      if (this._isPromise(mapped)) {
         // Its rejection is reported through the developer error, never left unhandled.
         mapped.then(undefined, () => undefined);
         throw new DeveloperError(
@@ -143,6 +145,8 @@ class EnveloperImpl implements Enveloper {
     options: PropagateOptions<T> = {},
   ): Promise<T | undefined> {
     this._checkFunction('propagateAsync', 'callback', callback);
+    const onOther = options.onOther ?? this._options.onOther;
+    this._checkFunction('propagateAsync', 'onOther', onOther);
     try {
       return await callback();
     } catch (e) {
@@ -152,7 +156,7 @@ class EnveloperImpl implements Enveloper {
       if (this._isOf(e, this._options.known)) {
         throw e;
       }
-      throw await (options.onOther ?? this._options.onOther)(e);
+      throw await onOther(e);
     }
   }
 

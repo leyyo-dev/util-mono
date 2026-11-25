@@ -205,6 +205,45 @@ describe('settings', () => {
       enveloper.configure({ onOther: notFunction as never });
     }, DeveloperError);
   });
+
+  test('[util-t192] an onOther of a propagate call that is not a function is a developer error, before the callback runs', () => {
+    let calls = 0;
+    const work = (): number => {
+      calls += 1;
+      return 1;
+    };
+    const thrown = testTool.errorOf(() =>
+      enveloper.propagate(work, { onOther: 'x' as unknown as () => BaseError }),
+    );
+    assert.equal((thrown as DeveloperError).code, 'leyyo.util.enveloper.not-function');
+    assert.partialDeepStrictEqual((thrown as DeveloperError).params, {
+      method: 'propagate',
+      field: 'onOther',
+    });
+    assert.equal(calls, 0);
+    // Without one of its own, the call takes the settings' onOther.
+    assert.equal(enveloper.propagate(work, {}), 1);
+  });
+
+  test('[util-t193] an onOther of a propagateAsync call that is not a function is a developer error', async () => {
+    let calls = 0;
+    const work = (): Promise<number> => {
+      calls += 1;
+      return Promise.resolve(1);
+    };
+    const thrown = await enveloper
+      .propagateAsync(work, { onOther: 42 as unknown as () => BaseError })
+      .then(
+        () => undefined,
+        (e: unknown) => e,
+      );
+    assert.equal((thrown as DeveloperError).code, 'leyyo.util.enveloper.not-function');
+    assert.partialDeepStrictEqual((thrown as DeveloperError).params, {
+      method: 'propagateAsync',
+      field: 'onOther',
+    });
+    assert.equal(calls, 0);
+  });
 });
 
 describe('callbacks that return a promise', () => {
@@ -221,6 +260,22 @@ describe('callbacks that return a promise', () => {
     );
     const thrown = testTool.errorOf(() => enveloper.either(rejecting));
     assert.equal((thrown as DeveloperError).code, 'leyyo.util.enveloper.async-callback');
+  });
+  test('[util-t194] a sync propagate refuses a thenable onOther, and its rejection is still caught', async () => {
+    let rejectionHandlers = 0;
+    const thenable = {
+      then(_resolve?: unknown, reject?: unknown): void {
+        if (typeof reject === 'function') {
+          rejectionHandlers += 1;
+        }
+      },
+    };
+    const thrown = testTool.errorOf(() =>
+      enveloper.propagate(nativeFail, { onOther: () => thenable as unknown as BaseError }),
+    );
+    assert.equal((thrown as DeveloperError).code, 'leyyo.util.enveloper.async-on-other');
+    assert.equal(rejectionHandlers, 1);
+    await testTool.flush();
   });
   test('[util-t114] a sync propagate refuses an async onOther without leaving its rejection unhandled', async () => {
     const thrown = testTool.errorOf(() =>
