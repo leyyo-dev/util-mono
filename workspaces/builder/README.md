@@ -85,7 +85,8 @@ A finalized chain cannot be used again: any setter or control throws a `Develope
 key `leyyo.util.builder.finalized`. Symbols, `then`, `toJSON` and the members of `Object.prototype`
 (`constructor`, `toString`, `valueOf`, `__proto__`...) are not setters, so a chain is never taken
 for a promise, `JSON.stringify` and `String` never call a setter, and no key replaces the
-prototype.
+prototype. A `__proto__` key of the defaults (as `JSON.parse` makes it), for a plain object, pairs
+or a class, stays a plain property too.
 
 ## Install
 

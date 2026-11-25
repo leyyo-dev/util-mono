@@ -72,8 +72,12 @@ collection.isEqual({ item: a }, { item: b }); // true when a and b have the same
 ```
 
 Both decorators are defined through the registry of `@leyyo/core`; subclasses inherit them, or
-override them with their own. A key or an order that is neither a property name nor a function is
-a `DeveloperError` (`leyyo.util.collection.invalid-item-key`, `...invalid-item-order`).
+override them with their own. Two items of different classes of one tree (a class and its
+subclass, or two subclasses) sort by the `@ItemOrder` of their nearest common class, so a mixed
+list keeps one order; a subclass's own `@ItemOrder` holds among its own instances. A key that is
+neither a property name nor a function, or an order that is neither a property name nor a compare
+function of two items, is a `DeveloperError` (`leyyo.util.collection.invalid-item-key`,
+`...invalid-item-order`).
 
 ## Deep comparison
 

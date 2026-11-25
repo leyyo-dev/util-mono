@@ -70,12 +70,14 @@ under `leyyo.util.TimeUnit`, `leyyo.util.DatePart` and `leyyo.util.TimeEdge`.
 
 ## Errors
 
-| Key                              | When                             |
-| -------------------------------- | -------------------------------- |
-| `leyyo.util.date.invalid-date`   | a date that cannot be read       |
-| `leyyo.util.date.invalid-amount` | an amount that is not an integer |
-| `leyyo.util.date.invalid-unit`   | an unknown unit                  |
-| `leyyo.util.date.invalid-part`   | an unknown part                  |
+| Key                              | When                                             |
+| -------------------------------- | ------------------------------------------------ |
+| `leyyo.util.date.invalid-date`   | a date that cannot be read                       |
+| `leyyo.util.date.invalid-amount` | an amount that is not an integer                 |
+| `leyyo.util.date.invalid-unit`   | an unknown unit                                  |
+| `leyyo.util.date.invalid-part`   | an unknown part                                  |
+| `leyyo.util.date.invalid-edge`   | an edge other than `start` or `end` in `resolve` |
+| `leyyo.util.date.out-of-range`   | a move past the range of a `Date`                |
 
 All are `DeveloperError`s of `@leyyo/core`.
 

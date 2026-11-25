@@ -37,6 +37,7 @@ import {
 } from 'date-fns';
 import { DeveloperError } from '@leyyo/core';
 import { DatePartItems, type DatePart } from './date-part.ts';
+import { TimeEdgeItems, type TimeEdge } from './time-edge.ts';
 import { TimeUnitItems, type TimeUnit } from './time-unit.ts';
 import type { DateInput, DateTool, RelativeTime } from './types.ts';
 
@@ -137,7 +138,7 @@ class DateToolImpl implements DateTool {
     let base = this._read(from);
     if (relative.edge !== undefined) {
       const [edge, unit] = relative.edge;
-      base = edge === 'start' ? this.startOf(base, unit) : this.endOf(base, unit);
+      base = this._checkEdge(edge) === 'start' ? this.startOf(base, unit) : this.endOf(base, unit);
     }
     return this.add(base, relative.amount, relative.unit);
   }
@@ -213,6 +214,18 @@ class DateToolImpl implements DateTool {
       );
     }
     return amount;
+  }
+
+  /** Every edge but `start` would silently be taken as `end`, so an unknown one fails. */
+  private _checkEdge(edge: TimeEdge): TimeEdge {
+    if (!(TimeEdgeItems as readonly string[]).includes(edge)) {
+      throw new DeveloperError('leyyo.util.date.invalid-edge', `Unknown time edge: ${edge}`, {
+        edge,
+        hint: `The edge of a relative time is one of ${TimeEdgeItems.join(', ')}.`,
+        fix: "Pass one of them, e.g. dateTool.resolve({ amount: 1, unit: 'day', edge: ['start', 'day'] }).",
+      });
+    }
+    return edge;
   }
 
   private _checkUnit(unit: TimeUnit): TimeUnit {

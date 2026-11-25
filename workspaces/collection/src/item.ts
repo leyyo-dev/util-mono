@@ -16,7 +16,7 @@ const itemKeyDef = registry.define<ItemKeySource>({
         {
           type: typeof source,
           hint: '@ItemKey reads its value from the item, so it takes a property name or a function of the item.',
-          fix: "@ItemKey('id') for a property, or @ItemKey((p: Product) => p.sku) for a function.",
+          fix: "@ItemKey('id') for a property, or @ItemKey((b: Bike) => b.sku) for a function.",
         },
       );
     }
@@ -30,11 +30,11 @@ const itemOrderDef = registry.define<ItemOrderSource>({
     if (!isSource(source)) {
       throw new DeveloperError(
         'leyyo.util.collection.invalid-item-order',
-        '@ItemOrder takes a property name or a function of the item',
+        '@ItemOrder takes a property name or a compare function of two items',
         {
           type: typeof source,
-          hint: '@ItemOrder reads its value from the item, so it takes a property name or a function of the item.',
-          fix: "@ItemOrder('id') for a property, or @ItemOrder((p: Product) => p.sku) for a function.",
+          hint: '@ItemOrder orders two items, so it takes a property name, compared in natural order, or a compare function of two items that returns a number.',
+          fix: "@ItemOrder('name') for a property, or @ItemOrder((a: Bike, b: Bike) => a.name.localeCompare(b.name)) for a compare function.",
         },
       );
     }
@@ -43,7 +43,7 @@ const itemOrderDef = registry.define<ItemOrderSource>({
 
 /**
  * What makes two instances of the class the same: the value of a property (`@ItemKey('id')`) or
- * of a function (`@ItemKey((p: Product) => p.sku)`). `collection` uses it when no `by` is given.
+ * of a function (`@ItemKey((b: Bike) => b.sku)`). `collection` uses it when no `by` is given.
  * Subclasses inherit it, or override it with their own.
  */
 export const ItemKey = itemKeyDef.factory((source: ItemKeySource) => itemKeyDef.decorate(source));
@@ -95,10 +95,34 @@ export class ItemLookup {
     return cls !== undefined && this._keyFn(cls) !== undefined;
   }
 
-  /** The `@ItemOrder` compare function shared by both items' class, if any. */
+  /**
+   * The `@ItemOrder` compare function of the nearest class both items are instances of, if any:
+   * their own class when they share it, else the closest common base (a subclass and its base, or
+   * two subclasses of one base), so items of a class tree sort together by the base's order.
+   */
   orderOf(first: unknown, second: unknown): ItemCompareFn<unknown> | undefined {
-    const cls = classOf(first);
-    return cls === undefined || cls !== classOf(second) ? undefined : this._orderFn(cls);
+    const cls = this._commonClassOf(classOf(first), classOf(second));
+    return cls === undefined ? undefined : this._orderFn(cls);
+  }
+
+  /** The nearest class of `first`'s chain that `second` is or extends; never `Object`. */
+  private _commonClassOf(
+    first: AnyClass | undefined,
+    second: AnyClass | undefined,
+  ): AnyClass | undefined {
+    if (first === undefined || second === undefined) {
+      return undefined;
+    }
+    for (
+      let cls: unknown = first;
+      typeof cls === 'function' && cls !== Object && cls !== Function.prototype;
+      cls = Object.getPrototypeOf(cls)
+    ) {
+      if (cls === second || (second.prototype as object) instanceof (cls as AnyClass)) {
+        return cls as AnyClass;
+      }
+    }
+    return undefined;
   }
 
   private _keyFn(cls: AnyClass): ItemKeyFn<unknown> | undefined {

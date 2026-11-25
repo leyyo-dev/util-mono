@@ -27,7 +27,8 @@ export interface RelativeTime {
  * @throws {DeveloperError} `leyyo.util.date.invalid-date` for a date that cannot be read,
  * `leyyo.util.date.invalid-amount` for an amount that is not an integer,
  * `leyyo.util.date.out-of-range` when the answer would be past the range of a `Date`,
- * `leyyo.util.date.invalid-unit` / `leyyo.util.date.invalid-part` for an unknown unit or part.
+ * `leyyo.util.date.invalid-unit` / `leyyo.util.date.invalid-part` /
+ * `leyyo.util.date.invalid-edge` for an unknown unit, part or edge.
  */
 export interface DateTool {
   /** `date` plus `amount` units. */

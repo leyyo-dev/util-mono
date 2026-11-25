@@ -294,6 +294,28 @@ describe('text order', () => {
     ]);
   });
 
+  test('[util-t190] subclasses sort by the @ItemOrder of their nearest common class', () => {
+    class Other extends Product {}
+    @ItemOrder((a: Product, b: Product) => b.id - a.id)
+    class Reversed extends Product {}
+    const cup = new Special(4, 'cup');
+    const axe = new Other(5, 'axe');
+    // A class and its subclasses, and two siblings, follow the @ItemOrder of Product (by name).
+    assert.deepEqual(
+      collection.sort([pen, cup, axe, box]).map((p) => p.name),
+      ['axe', 'box', 'cup', 'pen'],
+    );
+    // A subclass with its own @ItemOrder keeps it among its own instances ...
+    const one = new Reversed(1, 'z');
+    const two = new Reversed(2, 'a');
+    assert.deepEqual(collection.sort([one, two]), [two, one]);
+    // ... and follows the base's against the other items of the tree.
+    assert.deepEqual(
+      collection.sort([one, ink]).map((p) => p.name),
+      ['ink', 'z'],
+    );
+  });
+
   test('[util-t77] @ItemOrder by a property follows the collator too', () => {
     const items = [new Product(1, 'b'), new Product(2, 'ä'), new Product(3, 'a')];
     assert.deepEqual(

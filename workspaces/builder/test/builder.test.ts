@@ -127,6 +127,22 @@ describe('controls', () => {
   });
 });
 
+describe('prototype pollution', () => {
+  test('[util-t189] a __proto__ key of defaults for a class never replaces the prototype', () => {
+    const defaults = JSON.parse(
+      '{"__proto__": {"isAdmin": true}, "brand": "velo"}',
+    ) as Partial<Auto>;
+    const auto = builder.build(Auto, defaults).year(2026).$finalize();
+    assert.equal(auto instanceof Auto, true);
+    assert.equal(Object.getPrototypeOf(auto), Auto.prototype);
+    assert.equal((auto as unknown as { isAdmin?: boolean }).isAdmin, undefined);
+    assert.equal(auto.brand, 'velo');
+    assert.equal(auto.year, 2026);
+    assert.equal(Object.hasOwn(auto, '__proto__'), true);
+    assert.equal(({} as { isAdmin?: boolean }).isAdmin, undefined);
+  });
+});
+
 describe('retrieve', () => {
   test('[util-t23] finalizes the chain a lambda returns', () => {
     const write = (chain: BuilderChain<Person>): BuilderChain<Person> => chain.name('Bo').age(3);

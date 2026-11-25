@@ -39,9 +39,10 @@ standard TC39 decorators, `@leyyo/core` imported first.
 
 - `@leyyo/util-retry` is the one retry of the platform (the leyyo `prd.5.4` rule): an area keeps
   only what is its own (which errors retry, where the server's wait comes from, its own limits)
-  and runs its tries with `retryTool.run`. http-mono uses it; other areas with their own retry
-  loops (broker-mono, queue-mono's memory and AWS drivers, sql-mono's transactions) move onto it
-  when they are touched next.
+  and runs its tries with `retryTool.run`. The areas run on it (http-mono, broker-mono,
+  queue-mono, sql-mono, pubsub-mono, mqtt-mono, websocket-mono, document-mono's DynamoDB,
+  entity-mono's outbox, saga-mono, scheduler-mono, security-mono's JWT); a new retry loop of an
+  area is written on it, never on its own.
 
 ## Tests
 

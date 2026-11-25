@@ -110,22 +110,37 @@ class BuilderImpl implements Builder {
       if (second instanceof first) {
         return second;
       }
-      return Object.assign(new first(), second);
+      const target = new first() as Values;
+      for (const key of Object.keys(second ?? {})) {
+        this._put(target, key, (second as Values)[key]);
+      }
+      return target as T;
     }
     if (Array.isArray(first)) {
       const target: Values = {};
       for (const [key, value] of first as BuilderTuples<T>) {
-        // A data property, so a `__proto__` key never replaces the prototype.
-        Object.defineProperty(target, key, {
-          value,
-          writable: true,
-          enumerable: true,
-          configurable: true,
-        });
+        this._put(target, key, value);
       }
       return target as T;
     }
     return { ...(first as Partial<T> | undefined) } as T;
+  }
+
+  /**
+   * Sets a default: by assignment, so the setters of a class run, but a `__proto__` key (as
+   * `JSON.parse` makes it) as a data property, so it never replaces the prototype.
+   */
+  private _put(target: Values, key: PropertyKey, value: unknown): void {
+    if (key === '__proto__') {
+      Object.defineProperty(target, key, {
+        value,
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      });
+    } else {
+      target[key] = value;
+    }
   }
 }
 

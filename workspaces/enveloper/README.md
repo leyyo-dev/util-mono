@@ -85,12 +85,13 @@ it as it is. `options` shows the current settings. A synchronous `propagate` ref
 
 ## Errors
 
-| Key                                   | When                                              |
-| ------------------------------------- | ------------------------------------------------- |
-| `leyyo.util.enveloper.not-function`   | a callback is not a function                      |
-| `leyyo.util.enveloper.async-on-other` | `onOther` returns a promise in a sync `propagate` |
+| Key                                   | When                                                                     |
+| ------------------------------------- | ------------------------------------------------------------------------ |
+| `leyyo.util.enveloper.not-function`   | a callback, or `onOther` of the settings or of a call, is not a function |
+| `leyyo.util.enveloper.async-on-other` | `onOther` returns a promise in a sync `propagate`                        |
+| `leyyo.util.enveloper.async-callback` | the callback of a sync `either` returns a promise (or another thenable)  |
 
-Both are `DeveloperError`s of `@leyyo/core`. Lines are written by `logger` of `@leyyo/core` under
+All are `DeveloperError`s of `@leyyo/core`. Lines are written by `logger` of `@leyyo/core` under
 the name `leyyo.util.Enveloper`.
 
 ## Install

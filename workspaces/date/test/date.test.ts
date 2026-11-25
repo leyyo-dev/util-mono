@@ -1,7 +1,7 @@
 import { describe, onTestFinished, test, vi } from 'vitest';
 import { strict as assert } from 'node:assert';
 import { testTool } from '@leyyo/core/testing';
-import { dateTool, DatePartItems, TimeUnitItems } from '@leyyo/util-date';
+import { dateTool, DatePartItems, TimeUnitItems, type RelativeTime } from '@leyyo/util-date';
 
 const at = (iso: string): Date => new Date(iso);
 
@@ -134,6 +134,18 @@ describe('developer errors', () => {
       'leyyo.util.date.invalid-part',
     );
     assert.equal(TimeUnitItems.length, 9);
+  });
+
+  test('[util-t191] an unknown edge of a relative time fails instead of meaning end', () => {
+    const relative = { amount: 1, unit: 'day', edge: ['middle', 'day'] } as unknown as RelativeTime;
+    assert.equal(
+      testTool.codeOf(() => dateTool.resolve(relative, 0)),
+      'leyyo.util.date.invalid-edge',
+    );
+    assert.equal(
+      dateTool.resolve({ amount: 0, unit: 'day', edge: ['end', 'day'] }, 0).toISOString(),
+      '1970-01-01T23:59:59.999Z',
+    );
   });
 
   test('[util-t91] a move past the range of a Date', () => {
