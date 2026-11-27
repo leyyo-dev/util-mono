@@ -62,6 +62,10 @@ class StockService {
 
 - The states are `closed`, `open` and `half-open`; opening is a warning of the logger
   `leyyo.util.Circuit`, closing an info line.
+- An open circuit sends nothing, so it cannot see the service come back; the half-open state of
+  the circuit-breaker pattern tests it with `halfOpenCalls` trial calls and fails the others at
+  once. A service that has just come back gets a few calls, not all the waiting load at once, and
+  one that is still down costs only those few calls before the circuit opens again.
 - A circuit is made with the options of its first use; later uses by the same name share it.
 - `@CircuitBreaker` is for methods that return a promise.
 - With `@Retryable` of `@leyyo/util-retry`, write the retry first, so every try goes through the
