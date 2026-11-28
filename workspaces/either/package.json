@@ -1,11 +1,12 @@
 {
   "name": "@leyyo/util-either",
-  "version": "2.0.7",
+  "version": "2.0.8",
   "description": "Either of the Leyyo platform for Node.js: a value that holds one of two choices",
   "keywords": [
     "leyyo",
     "either",
     "result",
+    "stable",
     "typescript",
     "x-be-component",
     "x-mr-child"

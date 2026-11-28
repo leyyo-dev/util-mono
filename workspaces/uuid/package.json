@@ -1,11 +1,12 @@
 {
   "name": "@leyyo/util-uuid",
-  "version": "2.0.7",
+  "version": "2.0.8",
   "description": "UUIDs of the Leyyo platform for Node.js: v4 and v7, validation and versions, on uuid",
   "keywords": [
     "leyyo",
     "uuid",
     "id",
+    "stable",
     "typescript",
     "x-be-component",
     "x-mr-child"

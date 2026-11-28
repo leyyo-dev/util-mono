@@ -1,11 +1,12 @@
 {
   "name": "@leyyo/util-circuit",
-  "version": "2.0.10",
+  "version": "2.0.11",
   "description": "Circuit breakers of the Leyyo platform for Node.js: a call to a failing service fails at once while the service recovers, then a few trial calls close it again",
   "keywords": [
     "leyyo",
     "circuit-breaker",
     "resilience",
+    "stable",
     "typescript",
     "x-be-component",
     "x-mr-child"

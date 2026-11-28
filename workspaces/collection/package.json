@@ -1,12 +1,13 @@
 {
   "name": "@leyyo/util-collection",
-  "version": "2.0.10",
+  "version": "2.0.11",
   "description": "Arrays and objects of the Leyyo platform for Node.js: set operations, deep equality and item keys, on es-toolkit",
   "keywords": [
     "leyyo",
     "collection",
     "array",
     "object",
+    "stable",
     "typescript",
     "x-be-component",
     "x-mr-child"

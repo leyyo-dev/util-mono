@@ -1,11 +1,12 @@
 {
   "name": "@leyyo/util-builder",
-  "version": "2.0.8",
+  "version": "2.0.9",
   "description": "A fluent builder of the Leyyo platform for Node.js, for classes and interfaces",
   "keywords": [
     "leyyo",
     "builder",
     "fluent",
+    "stable",
     "typescript",
     "x-be-component",
     "x-mr-child"

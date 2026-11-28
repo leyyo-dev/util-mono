@@ -1,11 +1,12 @@
 {
   "name": "@leyyo/util-html",
-  "version": "2.0.7",
+  "version": "2.0.8",
   "description": "HTML of the Leyyo platform for Node.js: finding and stripping tags, on sanitize-html",
   "keywords": [
     "leyyo",
     "html",
     "sanitize",
+    "stable",
     "typescript",
     "x-be-component",
     "x-mr-child"

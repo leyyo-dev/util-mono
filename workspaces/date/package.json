@@ -1,11 +1,12 @@
 {
   "name": "@leyyo/util-date",
-  "version": "2.0.10",
+  "version": "2.0.11",
   "description": "Dates of the Leyyo platform for Node.js: adding time, start and end of a unit, parts of a date, in UTC on date-fns",
   "keywords": [
     "leyyo",
     "date",
     "time",
+    "stable",
     "typescript",
     "x-be-component",
     "x-mr-child"

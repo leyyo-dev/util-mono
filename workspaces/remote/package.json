@@ -1,12 +1,13 @@
 {
   "name": "@leyyo/util-remote",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "description": "The services a Leyyo service calls, defined once by FQN: address, token, time limit, retry and circuit, shared by every transport (HTTP, gRPC)",
   "keywords": [
     "leyyo",
     "remote",
     "service-client",
     "resilience",
+    "stable",
     "typescript",
     "x-be-component",
     "x-mr-child"

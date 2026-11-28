@@ -1,11 +1,12 @@
 {
   "name": "@leyyo/util-types",
-  "version": "2.0.7",
+  "version": "2.0.8",
   "description": "Utility types of the Leyyo platform, for Node.js and front ends alike: object keys by type, exclusive choices, JSON values, key cases and lazy values",
   "keywords": [
     "leyyo",
     "types",
     "utility-types",
+    "stable",
     "typescript",
     "x-js-component",
     "x-mr-child"
