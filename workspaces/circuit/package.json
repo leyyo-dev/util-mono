@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-circuit",
-  "version": "2.0.11",
+  "version": "2.0.12",
   "description": "Circuit breakers of the Leyyo platform for Node.js: a call to a failing service fails at once while the service recovers, then a few trial calls close it again",
   "keywords": [
     "leyyo",
@@ -55,9 +55,9 @@
     "x:type": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@leyyo/core": "^2.0.92"
+    "@leyyo/core": "^2.0.140"
   },
   "devDependencies": {
-    "@leyyo/core": "^2.0.92"
+    "@leyyo/core": "^2.0.140"
   }
 }
