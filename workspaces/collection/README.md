@@ -36,7 +36,7 @@ Stability: stable — follows semantic versioning from 1.0.
 # @leyyo/util-collection
 
 Arrays and objects, on `es-toolkit`: set operations, sorting, deep equality, paths and sorted
-keys. Answers are new arrays and objects; inputs are never changed.
+keys. Answers are new arrays and objects; inputs are never changed (util-t198).
 
 ```ts
 import { collection } from '@leyyo/util-collection';
@@ -98,7 +98,7 @@ collection.isEqual(a, b, { compare: (x, y) => (isLegacy(x) ? x.id === y.id : und
   expressions, maps and sets (class instances, boxed primitives, typed arrays, ...) are equal only
   when they are the same object. Instances of a class with `@ItemKey` are compared by their key either way.
 - `compare`: decides two values first, nested ones too; `undefined` leaves them to the rules. A
-  value and itself are always equal; `compare` is not asked about them.
+  value and itself are always equal; `compare` is not asked about them (util-t72, util-t199).
 
 `deepKey(options)` makes any method that takes `by` compare deeply, with the same rules as
 `isEqual` (without `compare`): `collection.unique(items, collection.deepKey())` drops a second

@@ -211,6 +211,17 @@ describe('developer errors', () => {
     assert.ok(!JSON.stringify(error.params).includes('213596487'));
   });
 
+  test('[util-t197] the wrong characters of a pattern go only into $sensitive', () => {
+    const duplicate = testTool.errorOf(() => cloak.custom('xyzx'));
+    assert.ok(duplicate instanceof DeveloperError);
+    assert.deepEqual(duplicate.sensitive, { duplicates: ['x'] });
+    assert.equal(Object.hasOwn(duplicate.params, 'duplicates'), false);
+    const unknown = testTool.errorOf(() => cloak.custom('ab-'));
+    assert.ok(unknown instanceof DeveloperError);
+    assert.deepEqual(unknown.sensitive, { unknown: ['-'] });
+    assert.equal(Object.hasOwn(unknown.params, 'unknown'), false);
+  });
+
   test('[util-t50] minimum lengths out of range', () => {
     for (const minLength of [0, 33, 1.5]) {
       assert.equal(

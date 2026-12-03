@@ -180,6 +180,25 @@ describe('either', () => {
   });
 });
 
+describe('logging', () => {
+  test('[util-t200] propagate and either never log, whatever the error', async () => {
+    const lines = logger.$testCapture();
+    enveloper.configure({ ignored: [NotFoundError], known: [ConflictError] });
+    const notFound = (): number => {
+      throw new NotFoundError();
+    };
+    assert.equal(enveloper.propagate(notFound, { fallback: 0 }), 0);
+    testTool.errorOf(() => enveloper.propagate(fail));
+    testTool.errorOf(() => enveloper.propagate(nativeFail));
+    await testTool.rejectionOf(enveloper.propagateAsync(failAsync));
+    await testTool.rejectionOf(enveloper.propagateAsync(() => Promise.reject(new RangeError('x'))));
+    assert.equal(enveloper.either(fail).isSecond, true);
+    assert.equal(enveloper.either(nativeFail).isSecond, true);
+    assert.equal((await enveloper.eitherAsync(failAsync)).isSecond, true);
+    assert.equal(lines.length, 0);
+  });
+});
+
 describe('settings', () => {
   test('[util-t111] fork copies the settings; configure changes only the given ones', () => {
     enveloper.configure({ known: [ConflictError] });

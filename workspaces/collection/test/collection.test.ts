@@ -195,6 +195,58 @@ describe('equality options', () => {
   });
 });
 
+describe('inputs', () => {
+  test('[util-t198] answers new arrays and objects and never changes the inputs', () => {
+    const freeze = <T>(value: T): T => {
+      if (typeof value === 'object' && value !== null) {
+        for (const v of Object.values(value)) {
+          freeze(v);
+        }
+        Object.freeze(value);
+      }
+      return value;
+    };
+    const [first, second, third] = [
+      new Product(3, 'box'),
+      new Product(1, 'pen'),
+      new Product(2, 'ink'),
+    ];
+    const items = freeze([first, second, third, second]);
+    const other = freeze([third]);
+    const nested = freeze({ b: { d: 1, c: [2, 1] }, a: 0 });
+    const sorted = freeze({ a: 1, b: 2 });
+    const answers: [unknown, object][] = [
+      [collection.unique(items), items],
+      [collection.intersection(items, other), items],
+      [collection.difference(items, other), items],
+      [collection.union([items, other]), items],
+      [collection.sort(items), items],
+      [collection.orderByKeys(items, [3, 2, 1]), items],
+      [collection.shuffle(items), items],
+      [collection.sortKeys(nested), nested],
+      [collection.sortKeys(sorted), sorted],
+    ];
+    for (const [answer, input] of answers) {
+      assert.notEqual(answer, input);
+    }
+    assert.deepEqual(items, [first, second, third, second]);
+    assert.deepEqual(nested, { b: { d: 1, c: [2, 1] }, a: 0 });
+  });
+
+  test('[util-t199] compare is not asked about a value and itself', () => {
+    const asked: unknown[][] = [];
+    const compare = (first: unknown, second: unknown): boolean | undefined => {
+      asked.push([first, second]);
+      return false;
+    };
+    const date = new Date('x');
+    const list = [1];
+    assert.equal(collection.isEqual(date, date, { compare }), true);
+    assert.equal(collection.isEqual(list, list, { compare }), true);
+    assert.deepEqual(asked, []);
+  });
+});
+
 describe('deep keys', () => {
   test('[util-t73] by-methods compare deeply with deepKey', () => {
     const deep = collection.deepKey();

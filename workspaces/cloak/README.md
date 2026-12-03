@@ -110,12 +110,12 @@ if (id === undefined) {
 ```
 
 A codec never shows its pattern: logged, inspected or serialized it shows only `kind`, `base` and
-`minLength`.
+`minLength` (util-t39).
 
 ## Errors
 
 Mistakes of the code are `DeveloperError`s of `@leyyo/core`. The pattern never goes into their
-params; wrong characters only into `$sensitive`.
+params; wrong characters only into `$sensitive` (util-t49, util-t197).
 
 | Key                                   | When                                                      |
 | ------------------------------------- | --------------------------------------------------------- |

@@ -494,6 +494,30 @@ describe('@Retryable', () => {
     assert.equal(other.calls, 1);
   });
 
+  test('[util-t201] never tries a DeveloperError again, also when retryOn or isRetryable takes it', async () => {
+    class Mistake {
+      calls = 0;
+      @Retryable({ times: 3, ...fast }) async plain(): Promise<void> {
+        await Promise.resolve();
+        this.calls++;
+        throw new DeveloperError('leyyo.test.mistake');
+      }
+
+      @Retryable({ times: 3, ...fast, retryOn: [DeveloperError], isRetryable: () => true })
+      async listed(): Promise<void> {
+        await Promise.resolve();
+        this.calls++;
+        throw new FlakyError(0);
+      }
+    }
+    const plain = new Mistake();
+    await assert.rejects(plain.plain(), DeveloperError);
+    assert.equal(plain.calls, 1);
+    const listed = new Mistake();
+    await assert.rejects(listed.listed(), FlakyError);
+    assert.equal(listed.calls, 1);
+  });
+
   test('[util-t170] wrong options fail as the class is defined; a method without a promise at its first call', async () => {
     assert.equal(
       testTool.codeOf(() => Retryable({ times: -1 })),

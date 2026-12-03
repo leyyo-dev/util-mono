@@ -76,7 +76,8 @@ const lena = builder.retrieve<Person>((b) => b.name('Lena').age(31));
 
 ## Controls
 
-The controls start with `$`, so they never clash with a property:
+The controls start with `$`, so they never clash with a property of another name: `finalize` or
+`callback` is a setter like any other (util-t196):
 
 | Control         | What it does                                                |
 | --------------- | ----------------------------------------------------------- |
@@ -88,7 +89,7 @@ A finalized chain cannot be used again: any setter or control throws a `Develope
 key `leyyo.util.builder.finalized`. Symbols, `then`, `toJSON` and the members of `Object.prototype`
 (`constructor`, `toString`, `valueOf`, `__proto__`...) are not setters, so a chain is never taken
 for a promise, `JSON.stringify` and `String` never call a setter, and no key replaces the
-prototype. A `__proto__` key of the defaults (as `JSON.parse` makes it), for a plain object, pairs
+prototype (util-t21, util-t22). A `__proto__` key of the defaults (as `JSON.parse` makes it), for a plain object, pairs
 or a class, stays a plain property too.
 
 ## Install

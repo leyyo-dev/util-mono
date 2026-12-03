@@ -125,6 +125,16 @@ describe('controls', () => {
     assert.equal(Object.getPrototypeOf(person), Object.prototype);
     assert.equal((person as unknown as { isAdmin?: boolean }).isAdmin, undefined);
   });
+
+  test('[util-t196] a property named like a control without $ is a setter like any other', () => {
+    interface Job {
+      finalize: string;
+      callback: number;
+      setItem: boolean;
+    }
+    const job = builder.build<Job>().finalize('x').callback(1).setItem(true).$finalize();
+    assert.deepEqual(job, { finalize: 'x', callback: 1, setItem: true });
+  });
 });
 
 describe('prototype pollution', () => {

@@ -74,7 +74,7 @@ class StockService {
 ```
 
 - `retryOn` lists the error classes worth another try (subclasses too), `isRetryable` decides
-  beside it; every error without them, never a `DeveloperError` (a mistake fails at once).
+  beside it; every error without them, never a `DeveloperError` (a mistake fails at once; util-t201).
 - Every failed try that is tried again is a warning of the class's logger (`tried again`, with
   the method, the try and the wait).
 - Wrong options fail as the class is defined; a method that returns no promise fails at its first
@@ -102,14 +102,14 @@ it spreads the load best and finishes the work in the fewest calls. A share is t
 with `leyyo.util.retry.invalid-options`.
 
 A wait the server asks for (`waitOf`) is never jittered: it replaces the delay as it is; one
-longer than `maxDelayMs` ends the tries at once, so a caller never sleeps for minutes. Mistakes in the options are
+longer than `maxDelayMs` ends the tries at once, so a caller never sleeps for minutes (util-t162, util-t158). Mistakes in the options are
 `DeveloperError`s with the key `leyyo.util.retry.invalid-options`. An area checks its own limits
 (at most 10 times, which methods may retry) itself.
 
 The callbacks never replace the work's error: an `isRetryable` that throws counts as `false` (the
 work's error is thrown), a `waitOf` that throws as `undefined`, and an `onRetry` that throws is
-skipped; each is logged at `warn` (`leyyo.util.RetryTool`). A signal that aborted during a try
-ends the tries before `onRetry`, so no retry is reported that never happens. Every wait is capped
+skipped (util-t166); each is logged at `warn` (`leyyo.util.RetryTool`). A signal that aborted during a try
+ends the tries before `onRetry`, so no retry is reported that never happens (util-t168). Every wait is capped
 at 2 147 483 647 ms (a longer Node.js timer would fire after 1 ms), and `delayMs: 0` stays 0 at any
 try.
 

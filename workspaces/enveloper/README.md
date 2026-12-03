@@ -62,8 +62,8 @@ if (result.isSecond) {
 | `propagate(fn, { fallback, onOther })` | ignored error: the fallback; known error: thrown as it is; other: thrown as `onOther(e)` | no   |
 | `either(fn)`                           | answers `Either.second(e)`, the error cast to a `BaseError`                              | no   |
 
-`propagate` and `either` never log: the error is logged once, where it is handled. Ignored errors
-are never logged. `log: false` on a call turns logging off for that call.
+`propagate` and `either` never log: the error is logged once, where it is handled (util-t200).
+Ignored errors are never logged (util-t103). `log: false` on a call turns logging off for that call.
 
 When the callback of `swallow`, `handle` or `ignore` returns a promise, its rejection is caught
 the same way (the answer is then a promise). `either` refuses such a callback with the developer

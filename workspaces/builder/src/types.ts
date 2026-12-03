@@ -16,7 +16,8 @@ export type BuilderSetters<T> = {
 };
 
 /**
- * The controls of a chain. They start with `$`, so they never clash with a property of `T`.
+ * The controls of a chain. They start with `$`, so they never clash with a property of `T` of
+ * another name: `finalize` or `callback` is a setter like any other.
  */
 export interface BuilderControls<T> {
   /** Ends the chain and returns the built value; the chain cannot be used afterwards. */
