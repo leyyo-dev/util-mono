@@ -25,7 +25,9 @@ alphabet kept as a secret in config: integer, hex, letters, base36, base62, UUID
 @Config('velo.orders.CloakConfig', { prefix: 'CLOAK' })
 export class CloakConfig {
   // CLOAK_ORDER, made once with cloak.random('base62')
-  @Field('leyyo.core.PlainText') @Secret() order!: string;
+  @Field('leyyo.core.PlainText')
+  @Secret()
+  order!: string;
 }
 
 const orders = cloak.base62(config.get(CloakConfig).order, { minLength: 10 });
