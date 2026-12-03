@@ -59,8 +59,10 @@ bigints, texts and dates their natural order (`undefined` last).
 ```ts
 import { collection, ItemKey, ItemOrder } from '@leyyo/util-collection';
 
-@ItemKey('id') // or a function: @ItemKey((p: Bike) => p.sku)
-@ItemOrder('name') // or a compare function: @ItemOrder((a: Bike, b: Bike) => ...)
+@ItemKey('id')
+// or a function: @ItemKey((p: Bike) => p.sku)
+@ItemOrder('name')
+// or a compare function: @ItemOrder((a: Bike, b: Bike) => ...)
 class Bike {
   constructor(
     readonly id: number,

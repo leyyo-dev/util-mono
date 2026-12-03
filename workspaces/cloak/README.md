@@ -82,7 +82,9 @@ import { FQN } from '../namespace.ts';
 
 @Config(FQN.of('CloakConfig'), { prefix: 'CLOAK' })
 export class CloakConfig {
-  @Field('leyyo.core.PlainText') @Secret() order!: string; // CLOAK_ORDER
+  @Field('leyyo.core.PlainText')
+  @Secret()
+  order!: string; // CLOAK_ORDER
 }
 ```
 

@@ -467,9 +467,8 @@ describe('@Retryable', () => {
     class Stock {
       failures = 2;
       calls = 0;
-      @Retryable({ times: 3, ...fast, retryOn: [DownError] }) async reserve(
-        sku: string,
-      ): Promise<string> {
+      @Retryable({ times: 3, ...fast, retryOn: [DownError] })
+      async reserve(sku: string): Promise<string> {
         await Promise.resolve();
         this.calls++;
         if (this.failures-- > 0) {
@@ -478,7 +477,8 @@ describe('@Retryable', () => {
         return `reserved ${sku}`;
       }
 
-      @Retryable({ times: 3, ...fast, retryOn: [DownError] }) async check(): Promise<void> {
+      @Retryable({ times: 3, ...fast, retryOn: [DownError] })
+      async check(): Promise<void> {
         await Promise.resolve();
         this.calls++;
         throw new BadInputError('bad');
@@ -497,7 +497,8 @@ describe('@Retryable', () => {
   test('[util-t201] never tries a DeveloperError again, also when retryOn or isRetryable takes it', async () => {
     class Mistake {
       calls = 0;
-      @Retryable({ times: 3, ...fast }) async plain(): Promise<void> {
+      @Retryable({ times: 3, ...fast })
+      async plain(): Promise<void> {
         await Promise.resolve();
         this.calls++;
         throw new DeveloperError('leyyo.test.mistake');
@@ -525,7 +526,8 @@ describe('@Retryable', () => {
     );
     class Sync {
       calls = 0;
-      @Retryable({ times: 2, ...fast }) now(): string {
+      @Retryable({ times: 2, ...fast })
+      now(): string {
         this.calls++;
         return 'now';
       }

@@ -80,7 +80,8 @@ describe('@CircuitBreaker', () => {
   test('[util-t30] guards an async method; the circuit is named after the class and the method', async () => {
     class Stock {
       calls = 0;
-      @CircuitBreaker({ windowSize: 2, minimumCalls: 2 }) async reserve(): Promise<void> {
+      @CircuitBreaker({ windowSize: 2, minimumCalls: 2 })
+      async reserve(): Promise<void> {
         await Promise.resolve();
         this.calls++;
         throw new DownError('down');
@@ -96,7 +97,8 @@ describe('@CircuitBreaker', () => {
 
   test('[util-t31] a method that returns no promise fails at its first call', async () => {
     class Sync {
-      @CircuitBreaker() now(): string {
+      @CircuitBreaker()
+      now(): string {
         return 'now';
       }
     }
