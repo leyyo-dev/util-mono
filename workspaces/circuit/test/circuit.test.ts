@@ -106,4 +106,8 @@ describe('@CircuitBreaker', () => {
     assert.ok(error instanceof DeveloperError);
     assert.equal(error.code, 'leyyo.util.circuit.not-async');
   });
+
+  test('[util-t202] a call an open circuit refuses is a refusal made on purpose, logged without a stack', () => {
+    assert.equal(CircuitOpenError.isRefusal, true);
+  });
 });
