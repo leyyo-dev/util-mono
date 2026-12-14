@@ -38,6 +38,7 @@ export interface SortOptions {
   /**
    * Orders texts by a language: `new Intl.Collator()` for the default one, `new
    * Intl.Collator('tr')` for Turkish. Without it, texts are ordered by code point.
+   * @see Unicode
    */
   readonly collator?: Intl.Collator;
 }
