@@ -33,6 +33,21 @@ describe('a remote service', () => {
     assert.equal(reads, 1);
   });
 
+  test('[util-t207] reads a gRPC target beside the HTTP address, and refuses one that is neither text nor a function', () => {
+    @RemoteService({ baseUrl: 'http://stock:8040/stock', grpcTarget: () => 'stock:50052' })
+    class StockService {}
+    @RemoteService({ baseUrl: 'http://orders:8040/orders' })
+    class OrderService {}
+    assert.equal(remoteServices.grpcTargetOf(StockService), 'stock:50052');
+    assert.equal(remoteServices.grpcTargetOf(OrderService), undefined);
+    const error = testTool.errorOf(() => {
+      remoteServices.check({ grpcTarget: 50052 as unknown as string });
+    });
+    assert.ok(error instanceof DeveloperError);
+    assert.equal(error.code, 'leyyo.util.remote.invalid-options');
+    assert.equal(error.params['option'], 'grpcTarget');
+  });
+
   test('[util-t136] a class without @RemoteService is found as none, and get throws', () => {
     class Plain {
       readonly isPlain = true;

@@ -10,7 +10,7 @@ export type TokenProvider = () => string | undefined | Promise<string | undefine
 
 /**
  * A service this one calls, written once on an empty class: `@RemoteService({ ... })`. Every
- * transport that calls it (`@Remote` and `HttpClient` of `@leyyo/http`, later the gRPC client)
+ * transport that calls it (`@Remote` and `HttpClient` of `@leyyo/http`, `GrpcClient` of `@leyyo/grpc`)
  * takes these values unless it gives its own.
  */
 export interface RemoteServiceOptions {
@@ -20,6 +20,12 @@ export interface RemoteServiceOptions {
    * `() => config.get(StockConfig).baseUrl`.
    */
   readonly baseUrl?: string | (() => string);
+  /**
+   * The gRPC address of the service, `host:port` (`stock-service:50052`); a function is read when
+   * the client is made, after the config is loaded: `() => config.get(StockConfig).grpcTarget`.
+   * A service may give both addresses: each transport takes its own.
+   */
+  readonly grpcTarget?: string | (() => string);
   /**
    * The name of the service on the hub (`stock-service`), the `remote` of its call endpoints; the
    * transport's own default (the context path of `baseUrl`) when not given. Lowercase kebab-case.
@@ -66,6 +72,12 @@ export interface RemoteServices {
    * @throws {DeveloperError} `leyyo.util.remote.not-a-service`.
    */
   baseUrlOf(cls: AnyClass): string | undefined;
+  /**
+   * The gRPC address of the service (`host:port`), its function read now; `undefined` when it
+   * gives none.
+   * @throws {DeveloperError} `leyyo.util.remote.not-a-service`.
+   */
+  grpcTargetOf(cls: AnyClass): string | undefined;
   /**
    * Checks the options.
    * @throws {DeveloperError} `leyyo.util.remote.invalid-options`, and the checks of `retry`

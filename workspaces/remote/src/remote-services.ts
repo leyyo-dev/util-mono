@@ -36,8 +36,29 @@ class RemoteServicesImpl implements RemoteServices {
     return typeof baseUrl === 'function' ? baseUrl() : baseUrl;
   }
 
+  grpcTargetOf(cls: AnyClass): string | undefined {
+    const { grpcTarget } = this.get(cls);
+    return typeof grpcTarget === 'function' ? grpcTarget() : grpcTarget;
+  }
+
   check(options: RemoteServiceOptions): void {
-    const { timeoutMs, remote, baseUrl, token } = options;
+    const { timeoutMs, remote, baseUrl, token, grpcTarget } = options;
+    if (
+      grpcTarget !== undefined &&
+      typeof grpcTarget !== 'string' &&
+      typeof grpcTarget !== 'function'
+    ) {
+      throw new DeveloperError(
+        'leyyo.util.remote.invalid-options',
+        `grpcTarget of @RemoteService must be a string or a function, not a ${typeof grpcTarget}`,
+        {
+          option: 'grpcTarget',
+          type: typeof grpcTarget,
+          hint: 'grpcTarget is the host:port every gRPC client of the service dials; it differs per environment, so it is read from the config.',
+          fix: 'Pass a function that reads it from the config: @RemoteService({ grpcTarget: () => config.get(XConfig).grpcTarget }).',
+        },
+      );
+    }
     if (timeoutMs !== undefined && !(Number.isInteger(timeoutMs) && timeoutMs > 0)) {
       throw new DeveloperError(
         'leyyo.util.remote.invalid-options',
