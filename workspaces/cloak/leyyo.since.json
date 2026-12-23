@@ -1,0 +1,12 @@
+{
+  "leyyo.util.cloak.CloakKind": "2.0.0",
+  "leyyo.util.cloak.CloakKind#base36": "2.0.0",
+  "leyyo.util.cloak.CloakKind#base62": "2.0.0",
+  "leyyo.util.cloak.CloakKind#custom": "2.0.0",
+  "leyyo.util.cloak.CloakKind#hex": "2.0.0",
+  "leyyo.util.cloak.CloakKind#integer": "2.0.0",
+  "leyyo.util.cloak.CloakKind#letter": "2.0.0",
+  "leyyo.util.cloak.CloakKind#lower": "2.0.0",
+  "leyyo.util.cloak.CloakKind#upper": "2.0.0",
+  "leyyo.util.cloak.CloakKind#uuid": "2.0.0"
+}
