@@ -5,7 +5,7 @@ import type { ItemCompareFn, ItemKeyFn, ItemKeySource, ItemOrderSource } from '.
 const isSource = (source: unknown): boolean =>
   (typeof source === 'string' && source.length > 0) || typeof source === 'function';
 
-const itemKeyDef = registry.define<ItemKeySource>({
+const itemKeyDef = registry.define<ItemKeySource, 'class'>({
   fqn: 'leyyo.util.ItemKey',
   targets: ['class'],
   validate: (source) => {
@@ -23,7 +23,7 @@ const itemKeyDef = registry.define<ItemKeySource>({
   },
 });
 
-const itemOrderDef = registry.define<ItemOrderSource>({
+const itemOrderDef = registry.define<ItemOrderSource, 'class'>({
   fqn: 'leyyo.util.ItemOrder',
   targets: ['class'],
   validate: (source) => {

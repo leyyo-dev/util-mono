@@ -119,7 +119,7 @@ class RemoteServicesImpl implements RemoteServices {
 /** The services defined with `@RemoteService`. */
 export const remoteServices: RemoteServices = new RemoteServicesImpl();
 
-const remoteServiceDef = registry.define<RemoteServiceOptions>({
+const remoteServiceDef = registry.define<RemoteServiceOptions, 'class'>({
   fqn: 'leyyo.util.remote.RemoteService',
   targets: ['class'],
   validate: (options) => {
