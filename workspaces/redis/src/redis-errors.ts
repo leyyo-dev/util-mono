@@ -25,6 +25,13 @@ const TIMEOUT_ERRORS: ReadonlySet<string> = new Set([
   'CommandTimeoutDuringMaintenanceError',
 ]);
 
+/**
+ * The replies of a server that cannot serve now, whatever the command was: it loads its data, runs
+ * a long script, is a replica (a client left on it after a failover), lost its primary, its
+ * replicas or its cluster, moves the slot, or cannot save and so takes no writes.
+ */
+const NOT_SERVING = /^(LOADING|BUSY|READONLY|MASTERDOWN|NOREPLICAS|CLUSTERDOWN|TRYAGAIN|MISCONF)\b/;
+
 class RedisErrorsImpl implements RedisErrors {
   classOf<C>(e: unknown, classes: RedisErrorClasses<C>): C | undefined {
     if (!(e instanceof Error)) {
@@ -40,6 +47,9 @@ class RedisErrorsImpl implements RedisErrors {
     }
     if (reply.message.startsWith('OOM')) {
       return classes.quota;
+    }
+    if (NOT_SERVING.test(reply.message)) {
+      return classes.unavailable;
     }
     // An error reply by its class, or by the prefix of the server's message (`ERR`, `WRONGTYPE`,
     // a module's own such as `TSDB`) where a library hands it over as a plain error.

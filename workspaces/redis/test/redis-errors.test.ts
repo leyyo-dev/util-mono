@@ -33,6 +33,25 @@ describe('kinds of node-redis errors', () => {
     assert.equal(redisErrors.classOf(reply('ERR unknown index velo:bikes'), CLASSES), 'query');
   });
 
+  test('[util-t209] a server that cannot serve now is unavailable, not a wrong query', () => {
+    for (const message of [
+      'LOADING Redis is loading the dataset in memory',
+      'BUSY Redis is busy running a script.',
+      "READONLY You can't write against a read only replica.",
+      "MASTERDOWN Link with MASTER is down and replica-serve-stale-data is set to 'no'.",
+      'NOREPLICAS Not enough good replicas to write.',
+      'CLUSTERDOWN The cluster is down',
+      'TRYAGAIN Multiple keys request during rehashing of slot',
+      'MISCONF Redis is configured to save RDB snapshots',
+    ]) {
+      assert.equal(redisErrors.classOf(reply(message), CLASSES), 'unavailable', message);
+    }
+    // Not `BUSY`: a group or a key that exists already.
+    for (const message of ['BUSYGROUP Consumer Group name already exists', 'BUSYKEY Target key']) {
+      assert.equal(redisErrors.classOf(reply(message), CLASSES), 'query', message);
+    }
+  });
+
   test('[util-t128] a transaction is read by its first failed reply', () => {
     const failed = redisError('MultiErrorReply', 'transaction failed', {
       replies: ['OK', reply('OOM no room'), 'OK'],

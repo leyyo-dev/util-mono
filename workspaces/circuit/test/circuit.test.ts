@@ -40,6 +40,40 @@ describe('a circuit', () => {
     assert.equal(isRun, false);
   });
 
+  test('[util-t208] calls of before the outage neither take a trial nor open the circuit of a service that is back', async () => {
+    const options = { windowSize: 2, minimumCalls: 2, openMs: 1000, halfOpenCalls: 2 };
+    const circuit = circuits.of('c-late', options);
+    const failLate: (() => void)[] = [];
+    const hung = [1, 2, 3, 4].map(() =>
+      circuit
+        .run(
+          () =>
+            new Promise<never>((_, reject) => {
+              failLate.push(() => {
+                reject(new DownError('late'));
+              });
+            }),
+        )
+        .catch(() => undefined),
+    );
+    await assert.rejects(circuit.run(fail));
+    await assert.rejects(circuit.run(fail));
+    vi.advanceTimersByTime(1000);
+    await circuit.run(pass);
+    failLate.slice(0, 2).forEach((f) => {
+      f();
+    });
+    await Promise.all(hung.slice(0, 2));
+    assert.equal(circuit.state, 'half-open');
+    await circuit.run(pass);
+    assert.equal(circuit.state, 'closed');
+    failLate.slice(2).forEach((f) => {
+      f();
+    });
+    await Promise.all(hung);
+    assert.equal(circuit.state, 'closed');
+  });
+
   test('[util-t28] after openMs a few trial calls close it again, or open it again', async () => {
     const options = { windowSize: 2, minimumCalls: 2, openMs: 1000, halfOpenCalls: 2 };
     const circuit = circuits.of('c2', options);

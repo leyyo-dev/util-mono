@@ -22,6 +22,8 @@ class CircuitImpl implements Circuit {
   private _openedAt = 0;
   /** Trial calls started and their outcomes, while half-open. */
   private _trials = 0;
+  /** Raised at every change of the state: an outcome counts only in the turn its call began in. */
+  private _turn = 0;
   private _trialOutcomes: boolean[] = [];
 
   constructor(
@@ -37,7 +39,7 @@ class CircuitImpl implements Circuit {
   }
 
   async run<R>(work: () => Promise<R>): Promise<R> {
-    this._admit();
+    const turn = this._admit();
     let outcome: boolean | undefined;
     try {
       const result = await work();
@@ -47,12 +49,19 @@ class CircuitImpl implements Circuit {
       outcome = this._settings.isFailure(e) ? true : undefined;
       throw e;
     } finally {
-      this._record(outcome);
+      // A call of an earlier turn says how the service was then: one that hung through the outage
+      // and fails now must not open the circuit of a service that is back.
+      if (turn === this._turn) {
+        this._record(outcome);
+      }
     }
   }
 
-  /** Lets a call through, or throws when the circuit is open or its trial calls are taken. */
-  private _admit(): void {
+  /**
+   * Lets a call through and answers the turn it belongs to, or throws when the circuit is open or
+   * its trial calls are taken.
+   */
+  private _admit(): number {
     if (this._state === 'open') {
       const left = this._settings.openMs - (Date.now() - this._openedAt);
       if (left > 0) {
@@ -66,6 +75,7 @@ class CircuitImpl implements Circuit {
       }
       this._trials++;
     }
+    return this._turn;
   }
 
   /** Counts an outcome: `true` a failure, `false` a success, `undefined` not counted. */
@@ -105,6 +115,7 @@ class CircuitImpl implements Circuit {
 
   private _moveTo(state: CircuitState): void {
     this._state = state;
+    this._turn++;
     this._trials = 0;
     this._trialOutcomes = [];
     if (state === 'open') {
