@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-uuid",
-  "version": "2.0.11",
+  "version": "2.0.12",
   "description": "UUIDs of the Leyyo platform for Node.js: v4 and v7, validation and versions, on uuid",
   "keywords": [
     "leyyo",
@@ -40,7 +40,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "rimraf dist && tsc -p tsconfig.build.json && node -e \"const fs=require('node:fs');fs.existsSync('src/assets')&&fs.cpSync('src/assets','dist/assets',{recursive:true})\" && leyyo-build manifest",
+    "build": "leyyo build",
     "test": "vitest run",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -56,10 +56,10 @@
     "x:type": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@leyyo/core": "^2.0.317"
+    "@leyyo/core": "^2.0.321"
   },
   "devDependencies": {
-    "@leyyo/core": "^2.0.317"
+    "@leyyo/core": "^2.0.321"
   },
   "dependencies": {
     "uuid": "^14.0.3"

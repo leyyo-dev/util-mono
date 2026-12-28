@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-remote",
-  "version": "2.0.10",
+  "version": "2.0.11",
   "description": "The services a Leyyo service calls, defined once by FQN: address, token, time limit, retry and circuit, shared by every transport (HTTP, gRPC)",
   "keywords": [
     "leyyo",
@@ -41,7 +41,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "rimraf dist && tsc -p tsconfig.build.json && node -e \"const fs=require('node:fs');fs.existsSync('src/assets')&&fs.cpSync('src/assets','dist/assets',{recursive:true})\" && leyyo-build manifest",
+    "build": "leyyo build",
     "test": "vitest run",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -57,12 +57,12 @@
     "x:type": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@leyyo/core": "^2.0.317",
+    "@leyyo/core": "^2.0.321",
     "@leyyo/util-circuit": "^2.0.4",
     "@leyyo/util-retry": "^2.0.4"
   },
   "devDependencies": {
-    "@leyyo/core": "^2.0.317",
+    "@leyyo/core": "^2.0.321",
     "@leyyo/util-circuit": "*",
     "@leyyo/util-retry": "*"
   }
