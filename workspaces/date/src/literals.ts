@@ -4,7 +4,8 @@ import { defineLiteral } from '@leyyo/core';
 import { DatePartItems } from './date-part.ts';
 import { TimeEdgeItems } from './time-edge.ts';
 import { TimeUnitItems } from './time-unit.ts';
+import { FQN } from './leyyo/namespace.ts';
 
-defineLiteral(DatePartItems, 'leyyo.util.date.DatePart');
-defineLiteral(TimeEdgeItems, 'leyyo.util.date.TimeEdge');
-defineLiteral(TimeUnitItems, 'leyyo.util.date.TimeUnit');
+defineLiteral(DatePartItems, FQN.of('DatePart'));
+defineLiteral(TimeEdgeItems, FQN.of('TimeEdge'));
+defineLiteral(TimeUnitItems, FQN.of('TimeUnit'));

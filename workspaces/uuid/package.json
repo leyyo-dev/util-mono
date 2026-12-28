@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-uuid",
-  "version": "2.0.10",
+  "version": "2.0.11",
   "description": "UUIDs of the Leyyo platform for Node.js: v4 and v7, validation and versions, on uuid",
   "keywords": [
     "leyyo",
@@ -56,10 +56,10 @@
     "x:type": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@leyyo/core": "^2.0.140"
+    "@leyyo/core": "^2.0.317"
   },
   "devDependencies": {
-    "@leyyo/core": "^2.0.140"
+    "@leyyo/core": "^2.0.317"
   },
   "dependencies": {
     "uuid": "^14.0.3"

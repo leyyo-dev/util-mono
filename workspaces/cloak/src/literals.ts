@@ -2,5 +2,6 @@
 // lists): their texts are under these FQNs, and they are `literal` stereotypes.
 import { defineLiteral } from '@leyyo/core';
 import { CloakKindItems } from './cloak-kind.ts';
+import { FQN } from './leyyo/namespace.ts';
 
-defineLiteral(CloakKindItems, 'leyyo.util.cloak.CloakKind');
+defineLiteral(CloakKindItems, FQN.of('CloakKind'));

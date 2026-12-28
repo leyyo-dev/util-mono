@@ -1,4 +1,4 @@
-import './guard.ts';
+import './leyyo/guard.ts';
 
 export { collection } from './collection.ts';
 export { ItemKey, ItemOrder } from './item.ts';

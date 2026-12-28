@@ -1,5 +1,5 @@
 import { Config, Field } from '@leyyo/core';
-import { FQN } from '../namespace.ts';
+import { FQN } from '../leyyo/namespace.ts';
 
 /** The reserved UUIDs of the project (`UUID_*`). */
 @Config(FQN, { prefix: 'UUID', onDemand: true })

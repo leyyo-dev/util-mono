@@ -1,12 +1,13 @@
 import { DeveloperError, registry, type AnyClass } from '@leyyo/core';
 import type { ItemCompareFn, ItemKeyFn, ItemKeySource, ItemOrderSource } from './types.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /** Whether a source is a property name or a function, as `@ItemKey` and `@ItemOrder` take. */
 const isSource = (source: unknown): boolean =>
   (typeof source === 'string' && source.length > 0) || typeof source === 'function';
 
 const itemKeyDef = registry.define<ItemKeySource, 'class'>({
-  fqn: 'leyyo.util.ItemKey',
+  fqn: FQN.of('ItemKey'),
   targets: ['class'],
   validate: (source) => {
     if (!isSource(source)) {
@@ -24,7 +25,7 @@ const itemKeyDef = registry.define<ItemKeySource, 'class'>({
 });
 
 const itemOrderDef = registry.define<ItemOrderSource, 'class'>({
-  fqn: 'leyyo.util.ItemOrder',
+  fqn: FQN.of('ItemOrder'),
   targets: ['class'],
   validate: (source) => {
     if (!isSource(source)) {

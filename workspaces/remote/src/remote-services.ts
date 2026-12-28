@@ -2,6 +2,7 @@ import { DeveloperError, nameOf, registry, type AnyClass } from '@leyyo/core';
 import { circuits } from '@leyyo/util-circuit';
 import { retryTool } from '@leyyo/util-retry';
 import type { RemoteServiceDef, RemoteServiceOptions, RemoteServices } from './types.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /** A `remote` name: lowercase kebab-case. */
 const REMOTE_PATTERN = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
@@ -120,7 +121,7 @@ class RemoteServicesImpl implements RemoteServices {
 export const remoteServices: RemoteServices = new RemoteServicesImpl();
 
 const remoteServiceDef = registry.define<RemoteServiceOptions, 'class'>({
-  fqn: 'leyyo.util.remote.RemoteService',
+  fqn: FQN.of('RemoteService'),
   targets: ['class'],
   validate: (options) => {
     remoteServices.check(options);

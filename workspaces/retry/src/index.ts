@@ -1,4 +1,4 @@
-import './guard.ts';
+import './leyyo/guard.ts';
 
 export { retryTool } from './retry.tool.ts';
 export { Retryable } from './retryable.ts';

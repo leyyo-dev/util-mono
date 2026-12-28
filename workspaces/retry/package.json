@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/util-retry",
-  "version": "2.0.13",
+  "version": "2.0.14",
   "description": "Retries of the Leyyo platform for Node.js: tries again with a doubling wait, a wait the server asks for (Retry-After), abortable waits",
   "keywords": [
     "leyyo",
@@ -33,7 +33,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=24"
@@ -55,9 +56,9 @@
     "x:type": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@leyyo/core": "^2.0.140"
+    "@leyyo/core": "^2.0.317"
   },
   "devDependencies": {
-    "@leyyo/core": "^2.0.140"
+    "@leyyo/core": "^2.0.317"
   }
 }

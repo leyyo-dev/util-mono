@@ -1,4 +1,4 @@
-import './guard.ts';
+import './leyyo/guard.ts';
 
 export { UuidConfig } from './config/uuid.config.ts';
 export { uuidTool } from './uuid.tool.ts';

@@ -1,4 +1,4 @@
-import './guard.ts';
+import './leyyo/guard.ts';
 
 export { CircuitBreaker } from './circuit-breaker.ts';
 export { circuits } from './circuits.ts';

@@ -1,9 +1,10 @@
 import { DeveloperError, defineMethodInterceptor, logger } from '@leyyo/core';
 import { retryTool } from './retry.tool.ts';
 import type { RetryableOptions } from './types.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 const retryableDef = defineMethodInterceptor<RetryableOptions>({
-  fqn: 'leyyo.util.retry.Retryable',
+  fqn: FQN.of('Retryable'),
   validate: (options) => {
     retryTool.check(options);
   },

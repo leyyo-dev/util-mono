@@ -1,8 +1,9 @@
 import { BaseError, DeveloperError, logger, type AnyClass } from '@leyyo/core';
 import { Either } from '@leyyo/util-either';
 import type { EnvelopeOptions, Enveloper, EnveloperOptions, PropagateOptions } from './types.ts';
+import { FQN } from './leyyo/namespace.ts';
 
-const log = logger.named('leyyo.util.Enveloper');
+const log = logger.named(FQN.of('Enveloper'));
 
 const DEFAULTS: Required<EnveloperOptions> = {
   log: true,

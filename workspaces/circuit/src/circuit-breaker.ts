@@ -1,9 +1,10 @@
 import { DeveloperError, defineMethodInterceptor } from '@leyyo/core';
 import { circuits } from './circuits.ts';
 import type { CircuitBreakerOptions } from './types.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 const circuitBreakerDef = defineMethodInterceptor<CircuitBreakerOptions>({
-  fqn: 'leyyo.util.circuit.CircuitBreaker',
+  fqn: FQN.of('CircuitBreaker'),
   validate: (options) => {
     circuits.check(options);
   },

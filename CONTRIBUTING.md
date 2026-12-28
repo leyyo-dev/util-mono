@@ -28,7 +28,7 @@ standard TC39 decorators, `@leyyo/core` imported first.
 
 - `@leyyo/util-types` holds types only, for Node.js and front ends alike: no runtime code, no
   dependencies, no `packageGuard`, and its tsconfig loads neither Node.js nor DOM types.
-- Every package registers itself with `packageGuard` of `@leyyo/core` in its own `src/guard.ts`,
+- Every package registers itself with `packageGuard` of `@leyyo/core` in its own `src/leyyo/guard.ts`,
   with `import.meta.url`, imported first by `index.ts`, so a second copy fails before any of its
   code runs (ESM runs every import before the body of `index.ts`).
 - A package with literals ships their English texts in `src/assets/i18n/en.json`, under

@@ -1,4 +1,4 @@
-import './guard.ts';
+import './leyyo/guard.ts';
 
 export { RemoteService, remoteServices } from './remote-services.ts';
 export type {
