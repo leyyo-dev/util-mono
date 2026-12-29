@@ -1,4 +1,4 @@
-import { DeveloperError, logger } from '@leyyo/core';
+import { DeveloperError, errorHeaders, logger } from '@leyyo/core';
 import { CircuitOpenError } from './errors/circuit-open.error.ts';
 import type { Circuit, CircuitOptions, Circuits, CircuitState } from './types.ts';
 
@@ -65,17 +65,27 @@ class CircuitImpl implements Circuit {
     if (this._state === 'open') {
       const left = this._settings.openMs - (Date.now() - this._openedAt);
       if (left > 0) {
-        throw new CircuitOpenError({ name: this.name, retryAfterMs: left });
+        throw this._refusal(left);
       }
       this._moveTo('half-open');
     }
     if (this._state === 'half-open') {
       if (this._trials >= this._settings.halfOpenCalls) {
-        throw new CircuitOpenError({ name: this.name, retryAfterMs: 0 });
+        throw this._refusal(0);
       }
       this._trials++;
     }
     return this._turn;
+  }
+
+  /**
+   * The refusal of a call. `Retry-After` goes with it, in whole seconds and at least 1, so the 503
+   * a service answers tells its callers when to try again (http-394).
+   */
+  private _refusal(retryAfterMs: number): CircuitOpenError {
+    return errorHeaders.set(new CircuitOpenError({ name: this.name, retryAfterMs }), {
+      'Retry-After': String(Math.max(1, Math.ceil(retryAfterMs / 1000))),
+    });
   }
 
   /** Counts an outcome: `true` a failure, `false` a success, `undefined` not counted. */

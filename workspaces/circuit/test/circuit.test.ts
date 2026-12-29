@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, test, vi } from 'vitest';
 import { strict as assert } from 'node:assert';
-import { BaseError, DeveloperError } from '@leyyo/core';
+import { BaseError, DeveloperError, errorHeaders } from '@leyyo/core';
 import { testTool } from '@leyyo/core/testing';
 import { CircuitBreaker, CircuitOpenError, circuits } from '@leyyo/util-circuit';
 
@@ -38,6 +38,19 @@ describe('a circuit', () => {
     assert.ok(error instanceof CircuitOpenError);
     assert.equal(error.params['name'], 'c1');
     assert.equal(isRun, false);
+  });
+
+  test('[util-t211] a refusal carries Retry-After: until the next trial, at least one second', async () => {
+    const circuit = circuits.of('c-after', { windowSize: 1, minimumCalls: 1, halfOpenCalls: 1 });
+    await assert.rejects(circuit.run(fail), DownError);
+    const open = await testTool.rejectionOf(circuit.run(pass));
+    assert.deepEqual(errorHeaders.of(open), { 'Retry-After': '30' });
+    vi.advanceTimersByTime(30_000);
+    const trial = circuit.run(() => new Promise<string>((ok) => setTimeout(ok, 10, 'ok')));
+    const taken = await testTool.rejectionOf(circuit.run(pass));
+    assert.deepEqual(errorHeaders.of(taken), { 'Retry-After': '1' });
+    vi.advanceTimersByTime(10);
+    assert.equal(await trial, 'ok');
   });
 
   test('[util-t208] calls of before the outage neither take a trial nor open the circuit of a service that is back', async () => {

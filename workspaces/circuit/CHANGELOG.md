@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.18 (2026-12-29)
+
+circuit: an error's cause decides what counts as a failure
+
 ## 2.0.17 (2026-12-28)
 
 leyyo build and leyyo extract in place of the build chain and leyyo gen (cli-1087)
