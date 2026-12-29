@@ -12,6 +12,8 @@
 <!-- banner:end -->
 <!-- prettier-ignore-end -->
 
+_General-purpose utility libraries used across Leyyo projects._
+
 🟩 leyyo
 🟩 monorepo
 
